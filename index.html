@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>USB sharing: proposal demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="Proposal with simulated data. Not an official MilkFlint page.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light dark;--pane:clamp(300px,21vw,540px);--strip:0px;
+--desk:light-dark(#a6dde6,#11363d);--deskink:light-dark(#10292e,#dff3f6);--desksoft:light-dark(#1f474f,#a9cdd4);--deskline:light-dark(#4a8b97,#3f7580);--deskcard:light-dark(#c9ecf1,#184650);--deskedge:light-dark(#1e7f91,#78dce8);
+--ui:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+--mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+--bg:light-dark(oklch(97.4% .008 320),oklch(15% .016 320));--fg:light-dark(oklch(20% .016 320),oklch(93.8% .012 320));
+--card:light-dark(oklch(99.2% .004 320),oklch(18% .016 320));--pop:light-dark(oklch(99.2% .004 320),oklch(20% .016 320));--muted:light-dark(oklch(93.8% .012 320),oklch(22% .014 320));
+--mfg:light-dark(oklch(46% .018 320),oklch(68% .02 320));--acc:light-dark(oklch(91.2% .014 320),oklch(24% .014 320));
+--pri:light-dark(oklch(52% .18 8),oklch(68% .18 8));--prih:light-dark(oklch(45% .16 8),oklch(74% .15 8));--prifg:light-dark(oklch(99.2% .004 320),oklch(12% .014 320));
+--pris:light-dark(oklch(96.5% .02 8),oklch(22% .06 8));--prisfg:light-dark(oklch(38% .13 8),oklch(84% .1 8));
+--ok:light-dark(oklch(48% .13 140),oklch(74% .14 140));--oks:light-dark(oklch(96.5% .035 140),oklch(22% .05 140));
+--wa:light-dark(oklch(52% .12 80),oklch(80% .14 90));--was:light-dark(oklch(97% .04 90),oklch(24% .05 80));
+--de:light-dark(oklch(50% .17 20),oklch(70% .16 20));--des:light-dark(oklch(96.5% .025 20),oklch(22% .06 20));
+--inf:light-dark(oklch(50% .1 210),oklch(76% .1 210));--infs:light-dark(oklch(96.5% .025 210),oklch(22% .04 210));
+--bd:light-dark(oklch(87.5% .016 320),oklch(28% .014 320));--rule:light-dark(oklch(80% .018 320),oklch(33% .015 320));--inp:oklch(55% .02 320);
+--scrim:light-dark(oklch(16% .02 320/.42),oklch(8% .02 320/.62));
+--sb:light-dark(oklch(95.6% .01 320),oklch(16.5% .016 320));--sbfg:light-dark(oklch(33% .015 320),oklch(91.2% .014 320));--sbacc:light-dark(oklch(91.2% .014 320),oklch(24% .014 320));--sbaccfg:light-dark(oklch(20% .016 320),oklch(97.4% .008 320));
+--stone:light-dark(#2d2a2e,#727072);--milk:#fcfcfa;
+--xs:0 1px 2px light-dark(oklch(22% .02 320/.05),oklch(8% .02 320/.35));--lg:0 16px 40px -12px light-dark(oklch(22% .02 320/.22),oklch(8% .02 320/.7)),0 4px 10px -4px light-dark(oklch(22% .02 320/.08),oklch(8% .02 320/.4));
+--std:cubic-bezier(.2,0,0,1);--ent:cubic-bezier(.16,1,.3,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding:16px 0 calc(var(--strip) + 16px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/20px var(--ui);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,dl,dd,fieldset,legend{margin:0;padding:0;border:0}
+ul,ol{list-style:none}p{text-wrap:pretty}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.app{min-height:100dvh}
+.srail,.pane{display:none}
+main{width:100%;max-width:1536px;margin-inline:auto;padding:20px 16px calc(96px + var(--strip))}
+@media(min-width:640px){main{padding-inline:24px}}
+@media(min-width:1024px){.app{display:grid;grid-template-columns:248px minmax(0,1fr)}.srail{display:block;position:sticky;top:0;height:calc(100dvh - var(--strip));border-right:1px solid var(--bd)}.phone{display:none!important}main{padding:32px 32px calc(96px + var(--strip))}}
+@media(min-width:1280px){.app{grid-template-columns:248px minmax(0,1fr) var(--pane)}.pane{display:block;position:sticky;top:0;height:100dvh;border-left:3px solid var(--deskedge)}.strip{display:none!important}}
+@media(max-width:1279.98px){:root{--strip:44px}}
+@media(max-width:480px){:root{--strip:52px}}
+/* sidebar: sizes and colours of the router interface */
+.side{display:flex;flex-direction:column;height:100%;background:var(--sb);color:var(--sbfg)}
+.side :focus-visible{outline-color:var(--pri)}
+.side svg.l{width:16px;height:16px;flex:none;color:var(--mfg)}
+.l{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.st{display:grid;gap:16px;padding:16px 12px 12px}
+.brand{display:flex;align-items:center;gap:12px;margin-inline:6px;border-radius:8px}
+.logo{width:32px;height:32px;flex:none}
+.brand>span{display:flex;flex-direction:column;gap:2px}.brand small{font-size:12px;line-height:16px;color:var(--mfg)}
+.wm{font-weight:700;letter-spacing:-.042em}.wm i{position:relative;font-style:normal;display:inline-block}.wm i:after{content:"";position:absolute;top:.25em;left:50%;width:.165em;height:.165em;border-radius:50%;background:var(--pri);transform:translateX(-50%)}
+.find{position:relative}.find .l{position:absolute;left:10px;top:10px}.find input{width:100%;height:36px;border:1px solid var(--bd);border-radius:8px;background:var(--sb);padding:0 48px 0 32px;cursor:default}.find input::placeholder{color:var(--mfg);opacity:1}
+.find kbd{position:absolute;right:8px;top:9px;border:1px solid var(--bd);border-radius:4px;padding:0 6px;font:12px/16px var(--ui);color:var(--mfg)}
+.nw{position:relative;display:flex;flex-direction:column;flex:1;min-height:0}
+.nw nav{flex:1;overflow-y:auto;padding:0 12px 12px;scrollbar-color:var(--rule) transparent}
+.nw.more:after{content:"";position:absolute;inset:auto 0 0;height:32px;background:linear-gradient(to top,var(--sb),transparent);pointer-events:none}
+.bnd{display:grid;gap:2px}.bnd+.bnd{margin-top:12px;border-top:1px solid var(--bd);padding-top:12px}
+.it{display:flex;align-items:center;gap:12px;width:100%;height:36px;padding:0 10px;border:0;border-radius:8px;background:none;font-weight:500;color:var(--sbfg);text-align:left;cursor:pointer;transition:background-color .12s var(--std)}
+.it:hover{background:var(--sbacc);color:var(--sbaccfg)}.it>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .chev{transition:transform .12s}.it[aria-expanded=true] .chev{transform:rotate(180deg)}.it.has{color:var(--sbaccfg)}
+.sub{display:grid;gap:2px;margin-top:2px;padding-bottom:4px}.sub[hidden]{display:none}.sub .it{height:32px;padding-left:36px;font-weight:400}
+.sub .it[aria-current]{background:var(--pris);color:var(--prisfg);font-weight:600}
+.sf{display:grid;gap:8px;border-top:1px solid var(--bd);padding:10px 12px 12px}.more~.sf{border-color:color-mix(in oklab,var(--pri) 40%,transparent)}
+.sf .tw{display:flex;gap:4px}.sf .tw .it{width:36px}.sf>p{padding-inline:4px;font-size:12px;line-height:16px;color:var(--mfg)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px;border-radius:8px;background:var(--sbacc)}
+.seg button{height:28px;border:0;border-radius:6px;background:none;color:var(--mfg);display:grid;place-items:center;cursor:pointer}.seg button:hover{color:var(--sbaccfg)}.seg [aria-checked=true]{background:var(--sb);color:var(--sbfg);box-shadow:var(--xs)}.side .seg svg.l{width:14px;height:14px;color:inherit}
+.demolink{display:none}#menu .demolink{display:flex;align-items:center;gap:10px;margin:0 12px 10px;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:var(--desk);color:var(--deskink);font-weight:600;cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--deskedge)}#menu .demolink .l{color:inherit}
+[aria-disabled=true]{cursor:default}
+.tip{position:fixed;z-index:9;background:var(--fg);color:var(--bg);border-radius:6px;padding:6px 10px;font-size:12px;line-height:16px;pointer-events:none;box-shadow:var(--lg)}
+/* phone bar and drawer */
+.phone{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;height:56px;padding-inline:8px;border-bottom:1px solid var(--bd);background:var(--sb);color:var(--sbfg)}
+.phone button{width:44px;height:44px;border:0;border-radius:8px;background:none;display:grid;place-items:center;cursor:pointer}.phone button:hover{background:var(--sbacc)}.phone button svg{width:20px;height:20px}.phone .logo{width:24px;height:24px}.phone span{font-size:16px;line-height:24px;font-weight:600}
+#menu,#sheet{border:0;padding:0;margin:0;max-width:none;max-height:none;height:100dvh;width:min(320px,88vw);color:inherit;box-shadow:var(--lg);overflow:hidden}
+#menu{inset:0 auto 0 0;border-right:1px solid var(--bd)}#menu[open]{animation:dl .26s var(--ent)}
+#sheet{inset:0 0 0 auto;width:min(360px,90vw);border-left:3px solid var(--deskedge)}#sheet[open]{animation:dr .26s var(--ent)}
+dialog::backdrop{background:var(--scrim);animation:fi .18s var(--std)}
+@keyframes dl{from{transform:translateX(-100%)}}@keyframes dr{from{transform:translateX(100%)}}@keyframes fi{from{opacity:0}}@keyframes po{from{opacity:0;transform:scale(.98)}}
+/* demo controls: not a part of the router interface */
+.demo{height:100%;display:flex;flex-direction:column;background:var(--desk);color:var(--deskink)}
+.demo :focus-visible,.strip :focus-visible{outline-color:var(--deskink)}
+.dh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:18px 20px 14px;border-bottom:1.5px dashed var(--deskline)}
+.dh h2{font-size:18px;line-height:24px;font-weight:700}.dh p{color:var(--desksoft)}
+.ds{flex:1;overflow-y:auto;padding:16px 20px 20px;scrollbar-color:var(--deskline) transparent}
+.dn{padding:10px 20px 12px;border-top:1.5px dashed var(--deskline);font-size:12px;line-height:16px;color:var(--desksoft)}
+.pane .dx{display:none}
+.demo label{font-weight:600;display:block;margin:0 0 4px}
+.demo select{width:100%;height:40px;border:1.5px solid var(--deskline);border-radius:8px;background:var(--deskcard);padding:0 10px}
+.hint{color:var(--desksoft);margin:6px 0 10px}
+.dbtn{min-height:36px;padding:5px 12px;border:1.5px solid var(--deskline);border-radius:8px;background:transparent;cursor:pointer;font-weight:600;text-align:left}
+.dbtn:hover{background:var(--deskcard)}.dbtn.go{background:var(--deskink);border-color:var(--deskink);color:var(--desk)}
+.rig{margin-top:14px;padding-left:18px}
+.rig li{position:relative;display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;padding-block:10px}
+.rig li>svg{width:76px;height:auto;display:block;overflow:visible}.rig li.off>svg{opacity:.45;transform:translateX(10px)}
+.rig b{display:block}.rig small{display:block;font-size:12px;line-height:16px;color:var(--desksoft);margin-bottom:6px}
+.rig .cable{position:absolute;left:-8px;top:-44px;width:18px;height:88px;border:3px solid var(--deskline);border-right:0;border-radius:12px 0 0 12px;pointer-events:none}
+.rig li.d2 .cable{left:-16px;top:-130px;height:174px;width:26px}.rig li.off .cable{border-style:dotted;opacity:.6}
+.ds h3{margin:14px 0 8px;padding-top:14px;border-top:1.5px dashed var(--deskline);font-size:14px;font-weight:700}
+.try{display:grid;gap:8px}.try button{display:block;width:100%;text-align:left;background:var(--deskcard);border:1.5px solid transparent;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:12px;line-height:16px;color:var(--desksoft)}.try button:hover{border-color:var(--deskline)}.try b{display:block;font-size:14px;line-height:20px;color:var(--deskink)}
+.strip{position:fixed;inset:auto 0 0;z-index:5;height:var(--strip);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 8px 0 16px;background:var(--desk);color:var(--deskink);border-top:2px solid var(--deskedge);font-size:12px;line-height:16px}
+.strip .dbtn{flex:none;min-height:32px;font-size:13px;padding-block:3px}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h3{font-size:16px;font-weight:600;line-height:1.35}
+.mut{color:var(--mfg)}.sm{font-size:14px}.err{color:var(--de);font-weight:500;font-size:14px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:20px;display:grid;gap:14px;box-shadow:0 1px 2px rgb(20 0 20/.05)}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.sp{justify-content:space-between}
+.head{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:flex-start}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:7px 16px;border-radius:8px;border:1px solid var(--rule);background:var(--card);cursor:pointer;font-weight:500;font-size:15px;line-height:1.25}
+.b:hover{background:var(--acc);border-color:var(--inp)}
+.b.p{background:var(--pri);color:var(--prifg);border-color:transparent}.b.p:hover{background:var(--prih)}
+.b.x{background:var(--de);color:var(--prifg);border-color:transparent}.b.x:hover{filter:brightness(1.08)}
+.b.g{border-color:transparent;background:transparent}.b.g:hover{background:var(--acc)}
+.b:disabled{background:var(--muted);color:var(--mfg);border-color:transparent;cursor:not-allowed;filter:none}
+.lk{background:none;border:0;padding:4px 0;min-height:32px;color:var(--pri);font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.bg{display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:500;background:var(--muted);line-height:1.3}
+.bg:before{content:"";width:6px;height:6px;border-radius:9px;background:currentColor;flex:none}
+.bg.ok{background:var(--oks);color:var(--ok)}.bg.wa{background:var(--was);color:var(--wa)}.bg.de{background:var(--des);color:var(--de)}.bg.inf{background:var(--infs);color:var(--inf)}
+.al{border-radius:10px;padding:12px 14px;font-size:14.5px;display:flex;gap:10px;background:var(--muted)}
+.al svg.i{margin-top:2px}
+.al.wa{background:var(--was)}.al.wa svg{color:var(--wa)}.al.de{background:var(--des)}.al.de svg{color:var(--de)}.al.inf{background:var(--infs)}.al.inf svg{color:var(--inf)}.al.ok{background:var(--oks)}.al.ok svg{color:var(--ok)}
+.al p+p{margin-top:4px}
+.f{display:grid;gap:6px;max-width:440px}
+.f>label,.f>legend,.lb{font-weight:500;font-size:15px}
+.f input:not([type=checkbox]),.f select{height:44px;width:100%;border:1px solid var(--inp);border-radius:8px;background:var(--card);padding:0 12px;font-size:16px}
+[aria-invalid=true]{border-color:var(--de)!important;box-shadow:0 0 0 1px var(--de)}
+.pw{display:flex;flex-wrap:wrap;gap:8px}.pw input{flex:1 1 200px;width:auto!important}.pw .b{min-height:44px;padding-inline:13px}
+.ck{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding-block:6px}
+.ck input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--pri);flex:none}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.op{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);padding:14px 16px;cursor:pointer}
+.op:hover{border-color:var(--pri)}
+.op:has(:checked){border-color:var(--pri);box-shadow:0 0 0 1px var(--pri);background:color-mix(in oklab,var(--pri) 5%,var(--card))}
+.op:has(:disabled){opacity:.68;cursor:not-allowed;border-color:var(--bd)}
+.op:has(:focus-visible){outline:2px solid var(--pri);outline-offset:2px}
+.op input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--pri);outline:none}
+.op b{font-weight:600}.op span{display:block;font-size:14px;color:var(--mfg)}
+.kv{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px 14px}
+.kv dt{color:var(--mfg)}
+code{font:14px var(--mono);overflow-wrap:anywhere}
+.div{border-top:1px solid var(--bd);padding-top:14px}
+
+.job{display:grid;gap:10px}.job li{display:flex;gap:10px;align-items:center;color:var(--mfg)}
+.job li.now{color:var(--fg);font-weight:600}.job li.ok{color:var(--fg)}.job li.ok svg{color:var(--ok)}.job li.bad{color:var(--de);font-weight:600}
+.dot{width:18px;height:18px;border:2px solid var(--rule);border-radius:50%;flex:none}
+.now .dot{border-color:var(--pri);border-right-color:transparent;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
+.mac{counter-reset:m;display:grid;gap:12px}.mac>li{counter-increment:m;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}
+.mac>li:before{content:counter(m);width:26px;height:26px;border-radius:50%;background:var(--pris);color:var(--prisfg);display:grid;place-items:center;font-size:14px;font-weight:600}
+.cred{display:grid;gap:8px;margin-top:8px;background:var(--muted);border-radius:8px;padding:10px 14px}
+.shr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:4px 16px;align-items:center;border-top:1px solid var(--bd);padding-top:12px}
+.shr .sm{display:block}
+.did{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}.did svg{width:64px}
+
+.bay{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px}
+.bay .art{align-self:start;min-height:230px;background:var(--muted);border-radius:10px;padding:18px 16px;display:grid;align-content:center;gap:14px;justify-items:center;text-align:center}
+.bay .art svg{width:146px}.bay .art .sm{line-height:1.4}
+.rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.rail li{font-size:14px;color:var(--mfg);position:relative;padding-top:22px}
+.rail li:before{content:"";position:absolute;top:0;left:0;width:14px;height:14px;border-radius:50%;border:2px solid var(--rule);background:var(--card);z-index:1}
+.rail li:not(:last-child):after{content:"";position:absolute;top:6px;left:14px;right:0;height:2px;background:var(--rule)}
+.rail li.on{color:var(--fg)}.rail li.on:before{background:var(--pri);border-color:var(--pri)}.rail li.on.go:after{background:var(--pri)}
+.next{background:var(--muted);border:1px solid var(--bd);border-radius:10px;padding:16px;display:grid;gap:12px}
+.next h3{font-size:17px;font-weight:600;color:var(--fg);line-height:1.3}
+.port{border:2px dashed var(--rule);border-radius:12px;padding:20px;color:var(--mfg);display:flex;gap:14px;align-items:center}
+
+
+
+.dl{padding:24px;display:grid;gap:16px}.dl h2{font-size:20px;line-height:1.25;font-weight:600}
+.act{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+
+.tech{font-size:14px;width:100%}.tech>summary{cursor:pointer;color:var(--mfg);font-weight:500;padding:6px 0;width:fit-content}.tech>summary:hover{color:var(--fg)}
+.tech>div{background:var(--muted);border-radius:8px;padding:12px 14px;display:grid;gap:10px;margin-top:4px}
+.tech pre{margin:0;font:13px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.study{font-size:13px;color:var(--inf);border:1.5px dashed var(--inf);border-radius:8px;padding:3px 10px;width:fit-content}
+.meter{display:grid;gap:6px}
+.trk{height:34px;border-radius:10px;background:var(--muted);border:1px solid var(--bd);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:flex-end;padding:0 4px}
+.trk i{position:absolute;inset:0 auto 0 0;background:var(--pri);opacity:.85}.low .trk i{background:var(--wa)}
+.trk b{position:relative;background:var(--card);color:var(--fg);border-radius:7px;padding:1px 11px;font-weight:600;font-size:15px;line-height:24px}
+.zn{display:grid;gap:0}.zn>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;border-top:1px solid var(--bd);padding-block:12px}
+.zn p{font-size:14px;color:var(--mfg)}
+.swi{appearance:none;width:46px;height:28px;border-radius:99px;border:1px solid var(--inp);background:var(--muted);position:relative;cursor:pointer;margin:0;transition:background .15s}
+.swi:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--inp);transition:transform .15s}
+.swi:checked{background:var(--pri);border-color:var(--pri)}.swi:checked:after{transform:translateX(18px);background:var(--prifg)}.swi:disabled{opacity:.6;cursor:not-allowed}
+.shr.off b{color:var(--mfg)}
+.adv{border-top:1px solid var(--bd);padding-top:8px}.adv>summary{cursor:pointer;font-weight:500;padding:6px 0;width:fit-content}.adv>div{display:grid;gap:12px;padding-top:8px}
+.path{overflow-wrap:anywhere;font-size:14.5px}
+.b.s{min-height:36px;padding:5px 12px;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:4px;align-items:center;grid-column:1/-1;margin-left:-12px}.off .acts{margin-left:0}
+.shr{grid-template-columns:minmax(0,1fr) auto}
+.menu{position:relative}.menu>summary{list-style:none;cursor:pointer;min-height:36px;padding:7px 12px;border-radius:8px;font-size:14px;font-weight:500;line-height:1.4}.menu>summary::-webkit-details-marker{display:none}.menu>summary:hover,.menu[open]>summary{background:var(--acc)}
+.menu>div{position:absolute;right:0;top:calc(100% + 4px);z-index:5;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:6px;display:grid;min-width:170px;box-shadow:0 12px 28px -12px rgb(10 0 10/.5)}.menu>div .b{justify-content:flex-start}
+.toast{position:sticky;bottom:12px;z-index:4;background:var(--fg);color:var(--bg);border-radius:10px;padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;font-size:14.5px;box-shadow:0 12px 28px -10px rgb(10 0 10/.6)}.toast.de{background:var(--de);color:var(--prifg)}
+.toast .b,.toast .lk{background:transparent;color:inherit;border-color:currentColor}.toast .b.g{border-color:transparent}.toast .b:hover{background:rgb(128 128 128/.3)}.toast .lk{border:0}
+.k2{margin-top:6px;gap:4px 14px}.jh{font-size:17px;font-weight:600}
+.ppl{display:grid;gap:12px;clear:both}.ppl>li{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:6px 12px;align-items:center}.ppl b{overflow-wrap:anywhere}.in2{grid-column:1/-1;border-left:3px solid var(--rule);padding-left:14px;display:grid;gap:8px;justify-items:start}
+.rec{font-style:normal;font-size:13px;color:var(--ok);background:var(--oks);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.lft{margin-right:auto}.act .lk{min-height:40px}
+.f select:disabled{color:var(--mfg)}
+.fmt{font-style:normal;font:13px var(--mono);color:var(--mfg);border:1px solid var(--rule);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.trk b{display:inline-flex;gap:6px;align-items:center}.trk svg.i{width:16px;height:16px;color:var(--wa)}
+.ppl>li.one{grid-template-columns:minmax(0,1fr) auto}.adr dd p{margin:0}
+.next .cred{background:var(--card)}
+.menu>summary{display:flex;align-items:center;border:1px solid transparent;line-height:1.25;padding-block:5px}
+.nwd{display:none!important}
+.soon{margin-left:6px}.soon:before{display:none}.zn .swi:disabled{cursor:not-allowed}
+legend{padding:0}
+.b.w{color:var(--wa);border-color:var(--wa);background:transparent}.b.w:hover{background:var(--was)}.b.w.f{background:var(--wa);color:light-dark(#fff,#1d1a20);border-color:transparent}.b.w.f:hover{filter:brightness(1.08);background:var(--wa)}
+.dact .b{padding-inline:9px}.dact{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+@media(max-width:700px){.c.bay .art{grid-template-columns:64px minmax(0,1fr) auto;gap:12px}.c.bay .art svg{width:64px}.dact{flex-direction:column;gap:6px}}
+@media(max-width:430px){.c.bay .art{grid-template-columns:64px minmax(0,1fr)}.dact{flex-direction:row;grid-column:2;justify-content:flex-start}}
+.body{display:grid;gap:16px}.body h1{font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.025em}.body h1+p{margin-top:4px}.body>div:first-child{margin-bottom:8px}
+.body h2{font-size:16px;line-height:24px;font-weight:500}.body h2.dnm{font-size:18px;line-height:26px;font-weight:600}
+.body h3,.next h3,.jh{font-size:16px;line-height:24px;font-weight:600}
+.sm,.err,.op span,.zn p,.tech,.path{font-size:12px;line-height:16px}.err{font-weight:500}.mut{font-size:inherit}.dl p.sm{line-height:18px}
+.op span b,.op>span{font-size:14px;line-height:20px}.op{border-radius:8px;padding:12px 14px}.op input{width:16px;height:16px;margin:2px 0 0}
+.c{padding:20px;gap:16px;box-shadow:var(--xs)}
+.b{min-height:36px;padding:0 16px;font-size:14px;line-height:20px;box-shadow:var(--xs);white-space:nowrap;transition:background-color .12s var(--std)}.b.g,.b:disabled{box-shadow:none}.b.s,.menu>summary{min-height:32px;padding:0 12px;font-size:14px}.menu .b{min-height:32px;padding-inline:10px}.b svg.i{width:16px;height:16px}.dact .b{padding-inline:9px}
+.lk{min-height:24px;padding:0;text-decoration:none;font-size:14px;line-height:20px}.lk:hover{text-decoration:underline}.act .lk{min-height:36px}
+.f{max-width:448px}.f>label,.f>legend,.lb{font-size:14px}.f input:not([type=checkbox]),.f select{height:36px;font-size:14px;box-shadow:var(--xs)}.pw .b{min-height:36px}
+.bg{min-height:24px;padding:0 10px;font-size:12px;line-height:16px;white-space:nowrap}.rec,.fmt,.study{font-size:12px}.al{font-size:14px;border-radius:8px}
+.swi{width:40px;height:24px;flex:none}.swi:after{top:2px;left:2px;width:18px;height:18px}.swi:checked:after{transform:translateX(16px)}
+.trk b{font-size:14px;line-height:22px}.port{padding:16px 20px}.toast{bottom:calc(var(--strip) + 12px);font-size:14px;border-radius:8px}.toast .b{box-shadow:none}
+code,.tech pre{font-size:12px;line-height:18px}.rail li,.job li{font-size:14px}
+#dlg{border:1px solid var(--bd);border-radius:12px;background:var(--pop);color:var(--fg);padding:0;width:min(512px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-shadow:var(--lg);margin:auto}#dlg[open]{animation:po .18s var(--ent)}
+.dl{padding:24px;display:grid;gap:16px}.dl h2{font-size:18px;line-height:26px;font-weight:600;text-wrap:balance}
+.act{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.tech>div{border-radius:8px}
+@media(min-width:1280px){#dlg{left:248px;right:var(--pane)}}
+@media(max-width:700px){.shr{grid-template-columns:minmax(0,1fr) auto!important}.wd{display:none!important}.nwd{display:inline-flex!important}.ppl>li{grid-template-columns:minmax(0,1fr) auto}.ppl>li>.f{grid-column:1/-1;grid-row:2}
+.bay{grid-template-columns:minmax(0,1fr)}.bay .art{min-height:0;align-self:auto;text-align:left;justify-items:start;align-items:center;padding:12px}.kv{grid-template-columns:minmax(0,1fr);gap:0}.kv dd{margin-bottom:8px}.c{padding:16px}.dl{padding:18px}.act .b{flex:1 1 auto}.f input:not([type=checkbox]),.f select{font-size:16px}}
+@media(max-width:700px){.menu>div{right:auto;left:0}}
+@media(prefers-reduced-motion:reduce){*,::backdrop{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="srail" id="rail"><div class="side" id="side">
+<div class="st"><a class="brand" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="c1"><path d="M33.8 5.2 51.8 16.8Q55.4 19.4 56 23.6L57.8 41Q58.4 45.4 55 48.4L42.2 58.8Q39 61.2 35 61.2H22.6Q18.4 61.2 15.6 57.8L7.6 47.4Q5 44.2 5.8 40L10.2 21Q11.2 17.2 15 15L29.8 5.6Q32 4.4 33.8 5.2Z"/></clipPath><path d="M33.8 5.2 51.8 16.8Q55.4 19.4 56 23.6L57.8 41Q58.4 45.4 55 48.4L42.2 58.8Q39 61.2 35 61.2H22.6Q18.4 61.2 15.6 57.8L7.6 47.4Q5 44.2 5.8 40L10.2 21Q11.2 17.2 15 15L29.8 5.6Q32 4.4 33.8 5.2Z" fill="var(--stone)" stroke="var(--stone)" stroke-width="3" stroke-linejoin="round"/><path d="M0 37C11 30.5 21 30 32 35.2S51 42 64 34V64H0Z" fill="var(--milk)" clip-path="url(#c1)"/><path d="M40.5 12.5 32.5 24.5h11.5M41.2 12.5V30" fill="none" stroke="var(--pri)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="wm"><span class="vh">MilkFlint</span><span aria-hidden="true">MilkFl<i>&#305;</i>nt</span></span><small>Sample router</small></span></a>
+<div class="find"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input type="search" readonly placeholder="Find a page" aria-label="Find a page" aria-disabled="true" aria-describedby="npd"><kbd>⌘K</kbd></div></div>
+<div class="nw"><nav aria-label="Main">
+<div class="bnd"><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><span>Home</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span>Internet</span></a><div><button type="button" class="it" aria-expanded="false" aria-controls="g1"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8"/><path d="M10 19v-3.96 3.15"/><path d="M7 19h5"/><rect width="6" height="10" x="16" y="12" rx="2"/></svg><span>Devices</span><svg class="l chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="sub" id="g1" hidden><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>All devices</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Device control</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Data usage</span></a></div></div><div><button type="button" class="it" aria-expanded="false" aria-controls="g2"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></svg><span>Wi-Fi</span><svg class="l chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="sub" id="g2" hidden><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Networks &amp; radios</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Guest Wi-Fi</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>IoT Wi-Fi</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Wi-Fi roaming</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Mesh</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Wi-Fi health</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Nearby networks</span></a></div></div><div><button type="button" class="it" aria-expanded="false" aria-controls="g3"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg><span>Speed &amp; latency</span><svg class="l chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="sub" id="g3" hidden><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Smart Queue</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Live traffic</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Network quality</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Test bench</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Network diagnostics</span></a></div></div></div>
+<div class="bnd"><div><button type="button" class="it" aria-expanded="false" aria-controls="g4"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg><span>Network</span><svg class="l chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="sub" id="g4" hidden><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>LAN</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>VLANs &amp; ports</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>DNS</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>IPv6</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Static routes</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Multi-WAN</span></a></div></div><div><button type="button" class="it" aria-expanded="false" aria-controls="g5"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg><span>Security</span><svg class="l chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="sub" id="g5" hidden><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Firewall</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Port forwards</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>UPnP</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Dynamic DNS</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Content filtering</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>AdGuard Home</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>banIP</span></a></div></div><div><button type="button" class="it" aria-expanded="false" aria-controls="g6"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.686 15A14.5 14.5 0 0 1 12 22a14.5 14.5 0 0 1 0-20 10 10 0 1 0 9.542 13"/><path d="M2 12h8.5"/><path d="M20 6V4a2 2 0 1 0-4 0v2"/><rect width="8" height="5" x="14" y="6" rx="1"/></svg><span>VPN</span><svg class="l chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="sub" id="g6" hidden><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>WireGuard</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Send through a VPN</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Burrow VPN</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Tailscale</span></a></div></div></div>
+<div class="bnd"><div><button type="button" class="it has" aria-expanded="true" aria-controls="g7"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg><span>System</span><svg class="l chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="sub" id="g7"><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>About this router</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Name &amp; time</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Router access</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Upgrade</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Backup &amp; reset</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>LCD Setup</span></a><a class="it" role="link" tabindex="0" aria-current="page"><span>USB sharing</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Notifications</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Logs</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Themes</span></a></div></div><div><button type="button" class="it" aria-expanded="false" aria-controls="g8"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg><span>Advanced</span><svg class="l chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="sub" id="g8" hidden><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Performance tuning</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Operating mode</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Interfaces &amp; devices</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Wi-Fi driver</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Software &amp; packages</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Scheduled tasks</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>Startup</span></a><a class="it" role="link" tabindex="0" aria-disabled="true" aria-describedby="npd"><span>LuCI access</span></a></div></div></div>
+</nav></div>
+<button type="button" class="demolink" data-demo><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg>Demo controls</button>
+<div class="sf"><div class="tw"><button type="button" class="it" aria-label="Reboot router" aria-disabled="true" aria-describedby="npd"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button><button type="button" class="it" aria-label="Log out" aria-disabled="true" aria-describedby="npd"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg></button></div>
+<div class="seg" role="radiogroup" aria-label="Light or dark"><button type="button" role="radio" aria-checked="false" aria-label="Light" title="Light" data-t="light"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button><button type="button" role="radio" aria-checked="true" aria-label="System" title="System" data-t="system"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="Dark" title="Dark" data-t="dark"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg></button></div><p>MilkFlint 3.2.2</p></div>
+</div></aside>
+<div>
+<header class="phone"><button type="button" id="burger" aria-label="Open menu"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="c2"><path d="M33.8 5.2 51.8 16.8Q55.4 19.4 56 23.6L57.8 41Q58.4 45.4 55 48.4L42.2 58.8Q39 61.2 35 61.2H22.6Q18.4 61.2 15.6 57.8L7.6 47.4Q5 44.2 5.8 40L10.2 21Q11.2 17.2 15 15L29.8 5.6Q32 4.4 33.8 5.2Z"/></clipPath><path d="M33.8 5.2 51.8 16.8Q55.4 19.4 56 23.6L57.8 41Q58.4 45.4 55 48.4L42.2 58.8Q39 61.2 35 61.2H22.6Q18.4 61.2 15.6 57.8L7.6 47.4Q5 44.2 5.8 40L10.2 21Q11.2 17.2 15 15L29.8 5.6Q32 4.4 33.8 5.2Z" fill="var(--stone)" stroke="var(--stone)" stroke-width="3" stroke-linejoin="round"/><path d="M0 37C11 30.5 21 30 32 35.2S51 42 64 34V64H0Z" fill="var(--milk)" clip-path="url(#c2)"/><path d="M40.5 12.5 32.5 24.5h11.5M41.2 12.5V30" fill="none" stroke="var(--pri)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>USB sharing</span></header>
+<main><div class="body" id="scr"></div></main>
+</div>
+<aside class="pane" id="pane" aria-labelledby="demo-h"><div class="demo" id="demo">
+<div class="dh"><div><h2 id="demo-h" tabindex="-1">Demo controls</h2><p>Not part of MilkFlint</p></div><button type="button" class="dbtn dx" data-shut>Close</button></div>
+<div class="ds"><label for="sc">Situation</label><select id="sc" aria-describedby="sch"></select><p class="hint" id="sch"></p>
+<button class="dbtn" id="again" type="button">Start again</button>
+<ul class="rig" id="rig"></ul>
+<h3>Things to try</h3><div class="try" id="try"></div></div>
+<p class="dn">Proposal with simulated data. Not an official MilkFlint page.</p>
+</div></aside>
+</div>
+<section class="strip" aria-label="About this demo"><p>Proposal with simulated data. Not an official MilkFlint page.</p><button type="button" class="dbtn" data-demo aria-haspopup="dialog">Demo controls</button></section>
+<dialog id="menu" aria-label="Menu"></dialog>
+<dialog id="sheet" aria-labelledby="demo-h"><p class="vh" role="status" id="say2"></p></dialog>
+<p class="vh" role="status" id="say"></p>
+<span id="npd" hidden>Not part of this demo</span>
+<div id="modal"></div>
+<script>
+{
+const $=(q,r=document)=>r.querySelector(q);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P={ok:'<path d="m5 12 5 5L20 7"/>',warn:'<path d="M12 3 2 20h20zM12 10v4M12 17v.1"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/>',bad:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/>',usb:'<path d="M12 21V4M9 7l3-3 3 3M12 17l-5-3v-3M12 15l5-3V9"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const B=(label,a,v='',cls='',more='')=>`<button type="button" class="b ${cls}" data-a="${a}" data-v="${esc(v)}" ${more}>${label}</button>`;
+const ART={
+router:`<svg viewBox="0 0 104 74" aria-hidden="true"><path d="M8 24 22 8h60l14 16v36a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" fill="#fcfcfa"/><path d="M8 24 22 8h60l14 16z" fill="#e3dfe4"/><path d="M8 48h88v12a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" fill="#d3ced5"/><rect x="34" y="29" width="36" height="21" rx="3" fill="#2d2a2e"/><path d="M40 42q6-9 12 0t12 0" fill="none" stroke="#ff6188" stroke-width="2.5"/><rect x="14" y="54" width="10" height="5" rx="1" fill="#1e7f91"/><rect x="28" y="54" width="10" height="5" rx="1" fill="#1e7f91"/></svg>`,
+ssd:`<svg viewBox="0 0 104 66" aria-hidden="true"><rect x="16" y="8" width="72" height="50" rx="9" fill="#2d2a2e"/><path d="M16 40h72v9a9 9 0 0 1-9 9H25a9 9 0 0 1-9-9z" fill="#201d21"/><rect x="24" y="16" width="26" height="4" rx="2" fill="#8d8691"/><circle cx="78" cy="49" r="3" fill="#a9dc76"/><path d="M16 17a9 9 0 0 1 9-9h54" fill="none" stroke="#6d6671" stroke-width="2"/></svg>`,
+hdd:`<svg viewBox="0 0 104 66" aria-hidden="true"><rect x="10" y="4" width="84" height="58" rx="6" fill="#4b4650"/><path d="M10 46h84v10a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" fill="#37333b"/><path d="M20 14h28M20 21h18" stroke="#a7a0ab" stroke-width="4" stroke-linecap="round"/><path d="M58 4 94 30" stroke="#5e5864" stroke-width="2"/><circle cx="84" cy="54" r="3" fill="#a9dc76"/></svg>`,
+mac:`<svg viewBox="0 0 104 70" aria-hidden="true"><rect x="16" y="4" width="72" height="50" rx="5" fill="#8b8590"/><rect x="20" y="8" width="64" height="42" rx="2" fill="#2d2a2e"/><rect x="32" y="18" width="40" height="22" rx="3" fill="#fcfcfa"/><path d="M38 26h20M38 32h12" stroke="#c2325e" stroke-width="3" stroke-linecap="round"/><path d="M4 54h96l-5 8H9z" fill="#d3ced5"/><path d="M42 54h20l-2 3H44z" fill="#8b8590"/></svg>`};
+const L=(label,a,v='',more='')=>`<button type="button" class="lk" data-a="${a}" data-v="${esc(v)}" ${more}>${label}</button>`;
+const al=(k,html)=>`<div class="al ${k}">${ic({wa:'warn',de:'bad',ok:'ok',inf:'info'}[k])}<div>${html}</div></div>`;
+const study=t=>`<p class="study">${t}</p>`;
+const tech=(k,...x)=>`<details class="tech" data-k="tech-${k}"><summary>Technical details</summary><div>${x.filter(Boolean).map(t=>t.startsWith('<')?t:`<pre>${esc(t)}</pre>`).join('')}</div></details>`;
+const gb=n=>n>=1000?(n/1000).toFixed(1)+' TB':Math.round(n)+' GB';
+const freeN=x=>Math.max(0,x.size*(x.fs==='ext4'?.985:.998)-x.used);
+const freeT=x=>{const n=freeN(x),d=v=>(Math.floor(v*10+1e-6)/10).toFixed(1);return n<1?'Less than 1 GB':n<10?d(n)+' GB':n<1000?Math.floor(n+1e-6)+' GB':n<1e4?d(n/1000)+' TB':Math.floor(n/1000)+' TB'};
+const now=()=>{const d=new Date;return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const madeUp=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(12));return[...r].map((x,i)=>(i&&i%4===0?'-':'')+a[x%a.length]).join('')};
+const q=o=>`“${esc(o.name)}”`;
+const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+const many=(n,f)=>Object.fromEntries(Array.from({length:n},(_,i)=>[f(String(i+1).padStart(3,'0')),{}]));
+const few=()=>({Photos:{'2023':{},'2024':{Italy:{},'School play':{}},'2025':{}},Music:{},'Mum\'s photos':{},Films:{Family:{},'To watch':{}},Documents:{House:{},Tax:{'2024':{},'2025':{}}}});
+const lots=()=>({...few(),Films:{Family:{},'Old  films':{},'To watch':{}},Backups:many(60,i=>'Laptop '+i),Music:many(640,i=>'Artist '+i),'A very long folder name that a camera or a backup program made in 2024 and nobody changed':{Inside:{}}});
+const T7={id:'t7',nm:'Samsung T7',size:1000,sn:'4F2A',port:1,art:'ssd',dev:'sda',uid:'3f2a91c0-5b1e-4c77-9a0d-2e6f8b41d3aa'};
+const WD={id:'wd',nm:'WD Elements',size:4000,sn:'91C0',port:2,art:'hdd',dev:'sdb',uid:'8c41d7e2-90af-4d3b-b6c5-17e02a5f9c44'};
+const MOUNT={ext4:'rw,nosuid,nodev,noexec,noatime',exfat:'rw,nosuid,nodev,noexec,noatime,gid=3000,fmask=0113,dmask=0002,iocharset=utf8',ntfs:'ro,nosuid,nodev,noexec,noatime,gid=3000,fmask=0133,dmask=0022,iocharset=utf8',ntfsrw:'rw,nosuid,nodev,noexec,noatime,gid=3000,fmask=0113,dmask=0002,iocharset=utf8,windows_names'};
+const FS={
+blank:{real:'New and empty',b:['inf','New'],h:'This disk is empty',say:'Format it before you use it.',t:x=>`/dev/${x.dev}: no partition table, no signature. First 1 MiB is zero.`},
+ext4:{real:'Formatted for the router',b:['ok','Ready'],h:'This disk is ready',say:'You can add a share now.',t:x=>`/dev/${x.dev}1: UUID="${x.uid}" LABEL="${x.label||'DATA'}" TYPE="ext4"\nDriver: ext4 (built in). Mount: ${MOUNT.ext4}`},
+exfat:{real:'Has files from a PC',b:['ok','Ready'],h:'This disk is ready',say:'It also opens on Windows and Mac computers.',label:'HOLIDAY',used:212,t:x=>`/dev/${x.dev}1: UUID="6B2C-2341" LABEL="${x.label}" TYPE="exfat"\nDriver: exfat. Mount: ${MOUNT.exfat}\nNo journal. No Unix owners. No extended attributes.`},
+ntfs:{real:'Has files from a Windows PC',b:['wa','Read only'],h:'This is a Windows disk',say:'People can open the files, but not change them. This protects the files.',label:'WINDISK',used:640,t:x=>`/dev/${x.dev}1: UUID="1234567890ABCDEF" LABEL="${x.label}" TYPE="ntfs"\nDriver: ntfs3. Mount: ${x.ro?MOUNT.ntfs:MOUNT.ntfsrw}\n/proc/fs/ntfs3/${x.dev}1/volinfo: clean`},
+unknown:{real:'Nobody knows what is on it',b:['wa','Cannot open'],h:'The router cannot open this disk',say:'It can be damaged, or it can have a format that the router does not know. It can still contain files. Try it on a computer before you erase it.',t:x=>`/dev/${x.dev}1: no known signature (block info gave no result).`},
+broken:{real:'The format did not finish',b:['wa','Not ready to use'],h:'The format did not finish',say:'Format the disk again.',t:x=>`/dev/${x.dev}: the format stopped. No usable file system.`}};
+const READ=['exfat','ntfs','ext4'];
+const opens=x=>READ.includes(x.fs);
+const disk=(d,fs,more)=>({...d,fs,label:FS[fs].label||(fs==='ext4'?'DATA':''),used:FS[fs].used||0,tree:opens({fs})&&fs!=='ext4'?few():{},ro:fs==='ntfs',in:true,ej:false,mounted:fs==='ext4',...more});
+const sh=(id,type,name,d,path,people,more)=>({id,type,name,disk:d,path,people,access:'acc',gw:'0',show:true,paused:'',...more});
+const homeDisk=more=>disk(WD,'ext4',{used:1400,tree:{Family:{Recipes:{}},Films:{},Photos:{}},...more});
+const useDisk=more=>disk(T7,'ext4',{used:388,tree:{TimeMachine:{},Films:{Family:{},'To watch':{}}},...more});
+const FAM=()=>sh('mf_2','shared','Family','wd',['Family'],[{name:'anna',write:'1'},{name:'ben',write:'0'}],{conn:[["Anna's MacBook",'anna','13:52','192.168.1.23'],['Living room PC','ben','14:05','192.168.1.40']],files:3});
+const FILMS=d=>sh('mf_3','media','Films',d,['Films'],[],{});
+const TM=more=>sh('mf_1','tm','TimeMachine','t7',['TimeMachine'],[{name:'backup',write:'1'}],more);
+const ALL=()=>['backup','anna','ben','cleo'];
+const BOTH=()=>({disks:[useDisk(),homeDisk()],shares:[FILMS('t7'),TM(),FAM()],accounts:ALL()});
+const one=(fs,more)=>()=>({disks:[disk(T7,fs,more)]});
+const SCF=[
+['blank','Blank disk','A new disk with nothing on it.',one('blank')],
+['files','Disk with files','The router can read and change the files on this disk.',one('ext4',{tree:few(),used:212,label:'HOLIDAY',real:'Has your files on it'})],
+['use','Two disks in use','A media library and backups on one disk, a family folder on the other.',BOTH],
+['big','Very many folders','A disk with more than 700 folders.',one('ext4',{tree:lots(),used:212,label:'ARCHIVE',deny:'Documents'})],
+['pc','Disk from a PC (exFAT)','A disk with files that also opens on Windows and Mac computers.',one('exfat')],
+['win','Windows disk','The router opens it as read only.',one('ntfs')],
+['cannot','Disk that the router cannot open','It can still contain files.',one('unknown')]];
+const TYPES={
+shared:{t:'Shared folder',h:'Open, add and change files from computers and phones.',n:'Shared'},
+media:{t:'Media library',h:'Play videos, music and photos on TVs and players at home.',n:'Media'},
+tm:{t:'Time Machine',h:'Back up Macs to a folder on this disk.',n:'TimeMachine'}};
+const RNAME=['global','homes','printers'];
+const RES=['root','daemon','nobody','network','ftp','admin'];
+const S={sc:'blank',s:null};const T={};let foc='',opener=null,uid=10;
+const cur=()=>S.s;
+const reset=()=>{for(const k of['job','f','apply'])clearTimeout(T[k]);clearInterval(T.sec);S.s={disks:[],shares:[],accounts:[],busy:'',toast:null,d:null,job:null,done:'',modal:null,...SCF.find(x=>x[0]===S.sc)[3]()}};
+const dk=(s,id)=>s.disks.find(x=>x.id===id);
+const on=(s,id)=>s.shares.filter(x=>x.disk===id);
+const live=s=>s.disks.filter(x=>x.in&&!x.ej);
+const known=s=>s.disks.filter(x=>x.in||on(s,x.id).length||s.job?.disk===x.id);
+const others=(s,id)=>live(s).filter(x=>x.id!==id);
+const active=(s,not)=>s.shares.filter(h=>h.id!==not&&!h.paused&&live(s).some(x=>x.id===h.disk));
+const canUse=(x,t)=>t!=='tm'||!x.ro;
+const person=(user='',write='1')=>({use:'',user,pw:'',write,show:false});
+const who=p=>p.use||p.user;
+const names=(s,not)=>s.shares.filter(h=>h.id!==not&&h.type!=='media').map(h=>h.name.toLowerCase());
+const freeName=(s,n)=>{let r=n,i=2;while(names(s).includes(r.toLowerCase()))r=n+i++;return r};
+const TREE_MAX=40,TREE_DEEP=3,LEVEL_MAX=200,WAIT=250,WHOLE=true;let RUN=0;
+const count=n=>Object.values(n).reduce((a,c)=>a+1+count(c),0);
+const deep=n=>1+Math.max(-1,...Object.values(n).map(deep));
+const sorted=n=>Object.keys(n).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+const at=(n,p)=>p.reduce((m,k)=>m&&m[k],n);
+const cutl=n=>{const l=sorted(n);return{names:l.slice(0,LEVEL_MAX),more:l.length>LEVEL_MAX}};
+const SKIP=/%(?! |$)|  |^ | $|\\|[\x00-\x1f]/;
+const BADCH=/^\.|  |[\/\\:*?"<>|%\x00-\x1f]/;
+const fresh=f=>cur().d?.f===f;
+function fstart(d){const x=dk(cur(),d.disk),f=d.f={mode:'load',path:[],levels:[],kind:'',name:'',typed:'',run:++RUN};clearTimeout(T.f);
+  setTimeout(()=>{if(!fresh(f)||f.mode==='gone')return;
+    if(!x.in)f.mode='gone';
+    else{const n=count(x.tree);f.tree=x.tree;if(!n&&x.ro)f.mode='roempty';else if(!n){f.mode='empty';f.kind='new';f.name=TYPES[d.type]?.n||''}else if(n<=TREE_MAX&&deep(x.tree)<=TREE_DEEP)f.mode='tree';else{f.mode='levels';f.levels=[cutl(x.tree)]}}
+    if(d.want&&f.tree){f.path=d.want;if(!d.want.length)f.kind='whole';else if(f.mode==='levels')f.levels=[cutl(x.tree),...d.want.map((_,i)=>cutl(at(x.tree,d.want.slice(0,i+1))))];d.want=null}
+    else if(d.type==='tm'&&f.tree&&f.mode!=='empty'&&!x.tree.TimeMachine){f.kind='new';f.name='TimeMachine'}
+    autoName(d);draw()},250)}
+const target=f=>f.kind==='whole'?[]:f.kind==='new'?[...f.path,f.name.trim()]:f.kind==='typed'?[...f.path,...f.typed.split('/').map(t=>t.trim()).filter(Boolean)]:f.path;
+function autoName(d){if(d.named||d.edit||!d.type)return;const s=cur(),t=d.f?.kind==='whole'?'Everything':target(d.f).at(-1)||TYPES[d.type].n;d.name=freeName(s,t.replace(/['’]/g,'').replace(/[^A-Za-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,28)||TYPES[d.type].n)}
+const sharedAs=(s,x,p,not)=>s.shares.find(h=>h.id!==not&&h.disk===x.id&&h.path.join('/')===p.join('/'));
+function ferr(s,d){const f=d.f,x=dk(s,d.disk);if(!f||f.mode==='load')return'Wait until the router has read the disk.';if(f.mode==='gone')return'Connect the disk again.';if(f.mode==='roempty')return'The router cannot make a folder to share.';
+  if(f.kind==='new'){const n=f.name.trim();if(!n)return'Type a name for the folder.';if(BADCH.test(n))return'Do not start with a dot, and do not use two spaces together or / \\ : * ? &quot; &lt; &gt; | %';if(new TextEncoder().encode(n).length>255)return'This name is too long.';
+    if(sorted(at(x.tree,f.path)||{}).some(k=>k.toLowerCase()===n.toLowerCase()))return`${esc(n)} already exists here. Choose it in the list, or type another name.`}
+  if(f.kind==='typed'){if(!f.typed.trim())return'Type the folder.';if(target(f).some(k=>SKIP.test(k)))return'Sharing cannot use this folder name. Choose another folder, or rename it on a computer. Not possible: two spaces together, a space at the start or end, \\, or % directly before another character.';if(!at(x.tree,target(f)))return'The router cannot find this folder. Check capital letters and spaces.'}
+  if(!f.kind&&!f.path.length)return'Choose a folder.';
+  return''}
+const ROL='The router can only read this disk, so it cannot make a new folder.';
+const opt=(v,t,sel,no)=>`<option value="${esc(v)}" ${v===sel?'selected':''} ${no?'disabled':''}>${esc(t)}</option>`;
+const NB='\u00a0';
+const sel=(id,label,o,val,hint,err)=>`<div class="f" data-k="f-${id}"><label for="${id}">${label}</label><select id="${id}" data-f="${id}" ${err?'aria-invalid="true"':''} aria-describedby="${id}-h">${o}</select><p id="${id}-h" class="sm mut">${hint||''}</p></div>`;
+const ftext=(id,label,val,hint,err)=>`<div class="f" data-k="f-${id}"><label for="${id}">${label}</label><input id="${id}" data-f="${id}" value="${esc(val)}" autocomplete="off" autocapitalize="none" spellcheck="false" ${err?'aria-invalid="true"':''} aria-describedby="${id}-h"><p id="${id}-h" class="sm mut">${hint}</p></div>`;
+function folder(s,d,err){const f=d.f,x=dk(s,d.disk),P=p=>'p:'+JSON.stringify(p),val=f.kind==='whole'?'d:':f.kind==='new'?'n:':f.kind==='typed'?'t:':'',bad=k=>SKIP.test(k);let left=false;
+  const all=v=>WHOLE&&d.type!=='tm'?'<hr>'+opt('d:',mark([],'The whole disk'),v):'';
+  const nw=(t,v)=>x.ro?'':opt('n:',t,v);
+  const mark=(p,t)=>{const h=sharedAs(s,x,p,d.edit);return(h?`${t} (shared as ${h.name})`:t)};
+  const flat=(n,sl,p=[],lv=0)=>sorted(n).map(k=>{if(bad(k)){left=true;return''}const r=[...p,k];return opt(P(r),NB.repeat(4*lv)+mark(r,k),sl)+flat(n[k],sl,r,lv+1)}).join('');
+  let h='';
+  if(f.mode==='load')h=`<div class="f" data-k="f-load"><label for="fold0">Folder</label><select id="fold0" disabled><option>Reading the folders…</option></select></div>`;
+  if(f.mode==='gone')h=al('wa','<p><b>The disk is disconnected.</b></p><p>Nothing was shared. Connect the disk again.</p>')+`<div>${B('Read the disk again','fagain','','',x.in?'':'disabled')}</div>`;
+  if(f.mode==='roempty')h=al('wa','<p><b>This disk has no folders, and the router can only read it.</b></p><p>The router cannot make a folder to share.</p>');
+  if(f.mode==='empty')h=ftext('nname','Folder',f.name,'This disk has no folders. The router makes this folder on it.',err);
+  if(f.mode==='tree'){const v=val||(f.path.length?P(f.path):'');h=sel('fold','Folder',opt('','Choose a folder',v)+nw('New folder…',v)+'<hr>'+flat(x.tree,v)+all(v),v,x.ro?ROL:'',err&&f.kind!=='new');
+    if(f.kind==='new')h+=ftext('nname','Name of the new folder',f.name,'The router makes this folder.',err)+sel('nin','Make it inside',opt('p:[]',x.nm+' (not in a folder)',P(f.path))+flat(x.tree,P(f.path),[],1))}
+  if(f.mode==='levels')f.levels.forEach((l,i)=>{const base=f.path.slice(0,i),last=i===f.path.length,here=esc(base.at(-1)||''),v=last?val:P(f.path.slice(0,i+1));
+    if(l.err){h+=`<p class="sm mut" data-k="lv${i}-err">The router cannot read the folders inside ${here}. You can share all of ${here}.</p>`;return}
+    h+=sel('lv'+i,i?`Folder inside ${here} (optional)`:'Folder',(i?opt('',`Share all of ${base.at(-1)}`,v)+nw(`New folder in ${base.at(-1)}…`,v):opt('','Choose a folder',v)+nw('New folder…',v))+(l.names?.length?'<hr>'+l.names.map(k=>bad(k)?(left=true,''):opt(P([...base,k]),mark([...base,k],k),v)).join(''):'')+(l.more?opt('t:','Folder not in this list…',v):'')+(i?'':all(v)),v,l.wait?'Reading the folders…':l.more?`This list shows the first ${LEVEL_MAX} folders, A to Z.`:x.ro&&!i?ROL:'',err&&last&&!f.kind);
+    if(last&&f.kind==='new')h+=ftext('nname','Name of the new folder',f.name,'The router makes this folder.',err);
+    if(last&&f.kind==='typed')h+=ftext('typed','Type the folder',f.typed,`Type its name as it is on the disk${here?', inside '+here:''}.`,err)});
+  if(left)h+='<p class="sm mut" data-k="left">Some folders are not in this list, because sharing cannot use their names.</p>';
+  const t=target(f),p=t.join('/'),mine=on(s,x.id).filter(o=>o.id!==d.edit&&o.type!=='media'),same=sharedAs(s,x,t,d.edit);let m='';
+  if(!['load','gone','roempty'].includes(f.mode)&&(f.kind==='whole'||t.some(Boolean))){m+=f.kind==='whole'?`<p class="path" data-k="fsum">Shares everything on <b>${x.nm}</b>, also files that you add later.</p>`:`<p class="path" data-k="fsum">Shares <b>${[x.nm,...t].map(esc).join(' › ')}</b>${f.kind==='new'?'. This folder is new.':' and everything in it.'}</p>`;
+    const inside=mine.filter(o=>o.path.length&&(!p||o.path.join('/').startsWith(p+'/'))),over=p?mine.find(o=>!o.path.length||p.startsWith(o.path.join('/')+'/')):null;if(same&&f.kind!=='new')m+=`<p class="sm mut">This folder is also shared as ${esc(same.name)} (${TYPES[same.type].t}).</p>`;
+    if(f.kind!=='new'&&inside.length)m+=al('wa',`<p>It includes ${inside.map(o=>`${esc(o.path.at(-1))}, shared as ${esc(o.name)}`).join('; ')}. ${d.type==='media'?'TVs and players can then also play the files in it.':'People with access to this new share can also open it.'}</p>`);
+    if(over&&d.type!=='media')m+=al('wa',`<p>This folder is inside ${over.path.length?esc(over.path.at(-1)):'the whole disk'}, shared as ${esc(over.name)}. People with access to ${esc(over.name)} can already open it.</p>`)}
+  return`<div data-k="folder" style="display:grid;gap:14px">${h}${m}${err?`<p class="err" id="ferr">${err}</p>`:''}${m&&d.type!=='media'?tech('fold',`Folder on the disk:  /${p}\nFull path:           ${mnt(x)}${p&&'/'+p}\nSetting:             ${d.type==='media'?'minidlna.config.media_dir':'samba4.<share>.path'}=${uq(mnt(x)+(p&&'/'+p))}`,`Request:\nubus call milkflint.usb folders '${JSON.stringify({disk:'usb-'+id8(x),path:f.path.length?'/'+f.path.join('/'):'',prefix:'',mode:f.mode==='levels'?'list':'scan'}).replace(/'/g,"'\\''")}'`,f.kind==='whole'&&d.type!=='media'?WCHK(x):''):''}</div>`}
+function fchange(d,id,v){const f=d.f,x=dk(cur(),d.disk);d.tried=false;
+  if(id==='nname')f.name=v,f.touched=true;else if(id==='typed')f.typed=v;else if(id==='nin')f.path=JSON.parse(v.slice(2));
+  else{f.kind={'n:':'new','t:':'typed','d:':'whole'}[v]||'';
+    if(f.mode==='tree')f.path=v.startsWith('p:')?JSON.parse(v.slice(2)):[];
+    else{const i=+id.slice(2),pend=f.levels[i].wait;if(!pend){clearTimeout(T.f);f.run=++RUN}const me=f.run;f.levels.length=i+1;f.path=f.path.slice(0,i);
+      if(v.startsWith('p:')){f.path=JSON.parse(v.slice(2));f.levels.push({wait:1});const p=[...f.path];
+        T.f=setTimeout(()=>{if(!fresh(f)||f.run!==me)return;const r=x.deny===p.at(-1)?{err:1}:cutl(at(x.tree,p));f.levels[i+1]=r;draw();say(r.err?`The folders inside ${p.at(-1)} cannot be read.`:r.names.length?`${p.at(-1)} has ${r.more?'more than ':''}${r.names.length} folders. You can choose one in the next list.`:`${p.at(-1)} has no folders in it.`)},WAIT+150)}}}
+  autoName(d)}
+const pwErr=w=>w.length<8?'Use at least 8 characters.':w.length>64?'Use at most 64 characters.':'';
+function errs(s,d){const e={},x=dk(s,d.disk);
+  if(!d.edit||d.f){const f=ferr(s,d);if(f)e.folder=f}
+  if(d.type!=='media'){if(!/^[A-Za-z0-9._-]{1,32}$/.test(d.name))e.name='Use letters, numbers, dots, dashes or underscores. No spaces. At most 32.';
+  else if(RNAME.includes(d.name.toLowerCase()))e.name='The router uses this name itself. Choose another.';
+  else if(names(s,d.edit).includes(d.name.toLowerCase()))e.name='Another share has this name. It can be paused. Choose another.';}
+  if(asks(d)){const seen=[];d.people.forEach((p,i)=>{
+    if(p.chg){const w=pwErr(p.chg.pw);if(w)e['chg'+i]=w}
+    if(!p.use){if(!/^[a-z][a-z0-9_-]{0,30}$/.test(p.user))e['user'+i]='Use lower-case letters, numbers, dashes or underscores. Start with a letter.';
+      else if(RES.includes(p.user))e['user'+i]='The router already uses this name. Choose another.';
+      else if(s.accounts.includes(p.user))e['user'+i]='This account exists already. Choose it in the list above.';
+      const w=pwErr(p.pw);if(w)e['pw'+i]=w}
+    if(who(p)&&seen.includes(who(p)))e[(p.use?'use':'user')+i]='This person is in the list already.';seen.push(who(p))});
+    if(!d.people.length)e.nobody='Choose at least one person.'+(d.edit?' Or pause the share.':'')}
+  if(!x.in)e.disk='The disk was disconnected. Connect it again to continue.';
+  return e}
+const asks=d=>d.type==='tm'||(d.type==='shared'&&d.access!=='guest');
+const cerr=(s,d)=>{const e={},x=dk(s,d.disk);if(!/^[A-Za-z0-9-]{1,11}$/.test(d.label))e.label='Use 1 to 11 letters, numbers or dashes.';if(x.fs==='blank')return e;if(others(s,d.disk).length&&!d.sure)e.sure='Confirm which disk to erase.';if(d.word.trim().toLowerCase()!=='erase')e.word='Type the word erase to confirm.';return e};
+const idline=x=>`${gb(x.size)} · serial ends in ${x.sn} · USB port ${x.port}`;
+const did=x=>`<div class="did">${ART[x.art]}<div><b>${x.nm}</b><div class="sm mut">${idline(x)}</div></div></div>`;
+const tops=x=>{const l=sorted(x.tree);return l.slice(0,6).map(esc).join(', ')+(l.length>6?' and more':'')};
+const inp=(b,k,label,val,err,o={})=>{const id=(b+'-'+k).replace(/\W/g,'-');return`<div class="f" data-k="f-${id}"><label for="${id}">${label}</label><input id="${id}" data-b="${b}.${k}" value="${esc(val)}" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" ${err?`aria-invalid="true"`:''} aria-describedby="${id}-h"><div id="${id}-h" class="sm">${err?`<span class="err">${err}</span>`:`<span class="mut">${o.hint||''}</span>`}</div></div>`};
+const pwField=(pb,p,err,label='Password',lbl='')=>{const id=pb.replace(/\W/g,'-');return`<div class="f" data-k="f-${id}-pw"><label for="${id}-pw">${label}</label><div class="pw"><input id="${id}-pw" data-b="${pb}.pw" type="${p.show?'text':'password'}" value="${esc(p.pw)}" autocomplete="new-password" ${err?'aria-invalid="true"':''} aria-describedby="${id}-pwh">${B(p.show?'Hide':'Show','tog',pb+'.show','',`aria-label="${p.show?'Hide':'Show'} the password${lbl}"`)}${B('Make one up','gen',pb,'',`aria-label="Make up a password${lbl}"`)}</div><div id="${id}-pwh" class="sm">${err?`<span class="err">${err}</span>`:`<span class="mut">At least 8 characters. Do not use the router’s admin password.</span>`}</div></div>`};
+const lvSel=(id,b,val,x,label)=>`<select id="${id}" data-b="${b}" ${label?`aria-label="${label}"`:''}><option value="1" ${val==='1'?'selected':''} ${x.ro?'disabled':''}>Can change files</option><option value="0" ${val==='0'?'selected':''}>Can only read</option></select>`;
+const realPw=study('Prototype: do not type a real password. Nothing is stored or sent.');
+const rad=(n,b,v,cur,t,h='',no=0)=>`<label class="op"><input type="radio" name="${n}" id="${n}-${v}" data-b="${b}" value="${v}" ${cur===v?'checked':''} ${no?'disabled':''}><span><b style="color:var(--fg)">${t}</b>${h?`<span>${h}</span>`:''}</span></label>`;
+const accessQ=d=>`<div class="opts" role="radiogroup" aria-label="Who can open it?">${rad('acs','d.access','acc',d.access,'People with accounts')}${rad('acs','d.access','both',d.access,'People with accounts, and guests')}${rad('acs','d.access','guest',d.access,'Guests only')}</div><p class="sm mut">A guest is anyone on your home network, without a password.</p>`;
+const guestQ=(d,x)=>`<fieldset style="display:grid;gap:10px" data-k="gq"><legend class="lb" style="margin-bottom:10px">What can guests do?</legend>${rad('gw','d.gw','0',x.ro?'0':d.gw,'Can only read')}${rad('gw','d.gw','1',x.ro?'0':d.gw,'Can change files',x.ro?'Not possible now, because this disk is read only.':'',x.ro)}${d.gw==='1'&&!x.ro?al('wa','<p>Everyone on your home network can then change and delete files.</p>'):''}</fieldset>`;
+const showQ=d=>`<div class="div"><label class="row sp" for="d-show" style="flex-wrap:nowrap"><span><b>Show this share in the network list</b></span><input class="swi" type="checkbox" role="switch" id="d-show" data-b="d.show" ${d.show?'checked':''}></label>${d.show?'':'<p class="sm mut">People can still open it if they type its address.</p>'}</div>`;
+function people(s,d,e,x){const tm=d.type==='tm',noLv=tm||(d.access==='both'&&d.gw==='1'),lvl=(p,i,id,l)=>lvSel(id,`d.people.${i}.write`,x.ro?'0':p.write,x,l);
+  const chg=(p,i)=>p.chg?`<div class="in2" data-k="chg-${p.use}">${pwField(`d.people.${i}.chg`,p.chg,e['chg'+i],`New password for ${p.use}`,' for '+p.use)}<p class="sm mut">${p.use} uses this account for: ${usedBy(s,p.use).map(h=>esc(h.name)).join(', ')||'nothing now'}. Devices must sign in again with the new password.</p>${L('Keep the old password','chg',i,`aria-label="Keep the old password of ${p.use}"`)}${realPw}</div>`:'';
+  const fix=d.people.map((p,i)=>!p.fixed?'':`<li data-k="lv-${p.use}"><b>${p.use}</b><div class="f">${noLv?'<span class="sm mut">Can change files</span>':lvl(p,i,'lv-'+p.use,`Access for ${p.use}`)}</div><span class="row">${p.chg?'':L('Password','chg',i,`aria-label="Change the password of ${p.use}"`)}${L('Remove','rmP',i,`aria-label="Remove ${p.use} from this share"`)}</span>${chg(p,i)}</li>`).join('');
+  const old=d.edit?s.shares.find(h=>h.id===d.edit):null,gone=old&&d.access==='acc'?old.people.filter(q=>!d.people.some(p=>p.use===q.name)).map(q=>al('inf',`<p>${esc(q.name)} cannot open “${esc(old.name)}” after you save.</p>`)).join(''):'';
+  return(fix?`<ul class="ppl">${fix}</ul>`:'')+gone+d.people.map((p,i)=>{if(p.fixed)return'';const pb='d.people.'+i,id='d-people-'+i,list=s.accounts.filter(a=>a===p.use||!d.people.some(q=>q.use===a));return`<fieldset class="${i||d.edit?'div':''}" style="display:grid;gap:12px" data-k="${id}"><legend class="vh">Person ${i+1}</legend>
+  ${list.length?`<div class="f"><label for="${id}-use">Account</label><select id="${id}-use" data-b="${pb}.use" ${e['use'+i]?'aria-invalid="true"':''}><option value="" ${p.use?'':'selected'}>New account</option>${list.map(a=>`<option value="${a}" ${p.use===a?'selected':''}>${a}</option>`).join('')}</select>${e['use'+i]?`<p class="err">${e['use'+i]}</p>`:''}</div>`:''}
+  ${p.use?'':inp(pb,'user','Name of the new account',p.user,e['user'+i],{hint:'For example: anna'})+pwField(pb,p,e['pw'+i])}
+  ${noLv?'':`<div class="f"><label for="${id}-w">What can this person do?</label>${lvl(p,i,id+'-w')}</div>`}${d.people.length>1?`<div>${L('Remove this person','rmP',i)}</div>`:''}</fieldset>`}).join('')+(tm?'<p class="sm mut">Each person can back up here. Backups always need an account.</p>':noLv?'':x.ro?'<p class="sm mut">This disk is read only. So nobody can change files.</p>':'')+`<div>${B(ic('plus')+(d.edit||!d.people.length?'Add a person':'Add another person'),'addP')}</div>`+
+  (e.nobody?`<p class="err" tabindex="-1">${e.nobody}</p>`:'')+(d.people.some(p=>!p.use)?realPw:'')}
+const typeCards=(s,d,x)=>`<div class="opts" role="radiogroup" aria-label="What do you want to add?">${Object.entries(TYPES).map(([k,t])=>rad('ty','d.type',k,d.type,t.t,canUse(x,k)?t.h:'Not possible now, because this disk is read only.',!canUse(x,k))).join('')}</div>`;
+const tmNote=(s,d,x)=>(x.fs==='ext4'?'':al('wa','<p>Backups are not tested on this disk format.</p>'))+(x.used>1||on(s,x.id).length?'<p class="sm mut">Backups can fill this disk. Time Machine deletes its oldest backups when the disk is full.</p>':'');
+const uq=v=>`'${String(v).replace(/'/g,"'\\''")}'`;
+const id8=x=>x.uid.slice(0,8).toLowerCase(),mnt=x=>'/mnt/usb-'+id8(x),fpath=(s,h)=>[mnt(dk(s,h.disk)),...h.path].join('/');
+const waits=(s,h)=>{const x=dk(s,h.disk);return!h.path.length&&!h.paused&&(!x.in||x.ej)};
+const WCHK=x=>`Check for the whole disk\nBefore each start of sharing, and when a disk is connected or removed, the router reads /proc/mounts. ${mnt(x)} must be a mount of the USB disk with this ID: ${x.uid}. If it is not, the share stays off:\n\nrm -f /var/state/samba4\nuci -P /var/state set samba4.<share>=mf_waiting\n/etc/init.d/samba4 reload`;
+const rights=h=>{const w=h.people.filter(p=>p.write==='1').map(p=>p.name).join(' '),g=h.access!=='acc',all=g&&h.gw==='1';return{u:g?'':h.people.map(p=>p.name).join(' '),w:all||h.access==='guest'?'':w,ro:all?'no':'yes',g:g?'yes':'no',only:h.access==='guest'}};
+const mpath=(s,h)=>`minidlna.config.media_dir=${uq(fpath(s,h))}`;
+const uci=(s,h)=>{if(h.type==='media')return[h.paused?`(paused) ${mpath(s,h)}`:mpath(s,h)];const r=rights(h),o=[['mf_type',h.type==='tm'?'timemachine':'shared'],['name',h.name],['path',fpath(s,h)],...(r.u?[['users',r.u]]:[]),...(r.w?[['write_list',r.w]]:[]),['read_only',r.ro],['guest_ok',r.g],...(r.only?[['guest_only','yes']]:[]),['browseable',h.show?'yes':'no'],...(h.type==='tm'?[['timemachine','1']]:[]),['create_mask','0664'],['dir_mask','2775'],...(h.paused?[['mf_paused_at','1798034400']]:[])];return[`samba4.${h.id}=${h.paused?'mf_paused':'sambashare'}`+(waits(s,h)?`\n/var/state: samba4.${h.id}=mf_waiting (disk ${dk(s,h.disk).uid} is not mounted)`:''),...o.map(([k,v])=>`samba4.${h.id}.${k}=${uq(v)}`)]};
+const smb=(s,h)=>{if(h.paused)return'Not in smb.conf while the share is paused.';if(waits(s,h))return'Not in smb.conf while the disk is absent.';const r=rights(h),tm=h.type==='tm';return[`[${h.name}]`,`path = ${fpath(s,h)}`,...(r.u?[`valid users = ${r.u}`]:[]),`guest ok = ${r.g}`,...(r.only?['guest only = yes']:[]),`read only = ${r.ro}`,...(r.w?[`write list = ${r.w}`]:[]),`browseable = ${h.show?'yes':'no'}`,'create mask = 0664','directory mask = 2775',...(tm?['fruit:time machine = yes']:[]),...(tm||dk(s,h.disk).fs==='ext4'?['fruit:encoding = native','fruit:metadata = stream','fruit:veto_appledouble = no','vfs objects = catia fruit streams_xattr']:[])].join('\n    ')};
+const conns=(s,h)=>h.paused||!dk(s,h.disk).in?[]:(h.conn||[]).filter(c=>c[1]==='guest'||h.people.some(p=>p.name===c[1]));
+const RL='uci commit samba4\n/etc/init.d/samba4 reload';
+const MRL='uci commit minidlna\n/etc/init.d/minidlna restart';
+const techShare=(s,h)=>{const x=dk(s,h.disk);if(h.type==='media')return tech('sh-'+h.id,'Folder on the router\n'+fpath(s,h),'Settings (UCI)\n'+(h.paused?'The folder is not in minidlna.config.media_dir while it is paused.':uci(s,h)[0]),'Media server: MiniDLNA (DLNA). There is no Samba share for this folder.');return tech('sh-'+h.id,'Folder on the router\n'+fpath(s,h)+(x.fs==='ext4'?'   '+'root:mfshare  2775':''),'Settings (UCI)\n'+uci(s,h).join('\n'),'Samba (/var/etc/smb.conf)\n'+smb(s,h),'Connections (TCP port 445)\n'+(conns(s,h).map(c=>`${c[3]}   ${c[1]}   SMB3_11`).join('\n')||'None'),h.path.length?'':WCHK(x),'Passwords are not shown.')};
+const techDisk=x=>tech('dk-'+x.id,`Format\n${FS[x.fs].t(x)}`,x.mounted?`Mounted at ${mnt(x)}\nUSB speed 5000 Mbit/s\nSpace ${gb(x.used)} used, ${freeT(x)} free${x.fs==='ext4'?`, ${gb(x.size*.01)} reserved`:''}\nThe rest of ${gb(x.size)} is for the file system itself.\nstatvfs ${mnt(x)}: blocks × frsize = total, bavail × frsize = free`:'Not mounted',x.mounted?'Mount entry (UCI)\n'+['=mount',`.enabled='1'`,`.uuid='${x.uid}'`,`.target='${mnt(x)}'`,`.options='${(x.ro?MOUNT.ntfs:MOUNT[x.fs==='ntfs'?'ntfsrw':x.fs])}'`].map(t=>`fstab.mf_usb_${id8(x)}${t}`).join('\n'):'');
+const SF="printf 'label: gpt\\n,,",SE="\\n' | sfdisk -q --lock=yes --wipe always --wipe-partitions always /dev/";
+const techFormat=(x,l)=>tech('fmt',`First choice: ext4\nGPT, one partition, type Linux filesystem. Journal, Unix owners and extended attributes. Samba uses these for Mac data (fruit, streams_xattr).\n\n${SF}L${SE}${x.dev}\nmke2fs -q -t ext4 -F -L ${l||'DATA'} -m 1 -i 65536 -e remount-ro -E lazy_itable_init=1,lazy_journal_init=1 /dev/${x.dev}1`,`Second choice: exFAT\nGPT, one partition, type Microsoft basic data. No journal, no Unix owners, no extended attributes. Files can be larger than 4 GB.\n\n${SF}EBD0A0A2-B9E5-4433-87C0-68B6B72699C7${SE}${x.dev}\nmkfs.exfat -L ${l||'DATA'} /dev/${x.dev}1`,'Why not NTFS? This firmware can open NTFS, but it has no tool to make or repair it.');
+const copy=(t,l)=>`<button type="button" class="lk sm" data-a="copy" data-v="${esc(t)}" aria-label="Copy ${l}">Copy</button>`;
+const cred=h=>h.people.map((p,i)=>`<div class="cred"><div class="row sp"><span>Name <code>${esc(p.name)}</code></span>${copy(p.name,'the name')}</div>${p.pw?`<div class="row sp"><span>Password <code>${p.show?esc(p.pw):'••••••••'}</code></span><span class="row">${L(p.show?'Hide':'Show','credShow',h.id+'|'+i,'aria-label="Show or hide the password"')}${copy(p.pw,'the password')}</span></div>`:'<div class="sm mut">Use the password of this account.</div>'}</div>`).join('');
+const adr=(ip,win,n,t)=>`<p>Mac, phone: <code>smb://${ip}/${esc(n)}</code> ${copy(`smb://${ip}/${n}`,`the Mac address${t}`)}</p><p>Windows: <code>\\\\${win}\\${esc(n)}</code> ${copy(`\\\\${win}\\${n}`,`the Windows address${t}`)}</p>`;
+const addr=(s,h)=>`<dl class="kv adr"><dt>Home network</dt><dd>${adr('flint4.local','flint4',h.name,'')}</dd></dl>`;
+function connect(s,h){const n=esc(h.name);if(h.type==='tm')return`<p>On your Mac, connected to your home network:</p><ol class="mac">
+  <li><div>Open <b>System Settings</b>, then General, then Time Machine.</div></li><li><div>Click <b>Add Backup Disk</b>, or the + button.</div></li>
+  <li><div>Choose <b>“${n}”</b> on “Sample router”. Click <b>Set Up Disk</b>.</div></li><li><div>Sign in as a registered user.${cred(h)}</div></li>
+  <li><div>Turn on <b>Encrypt Backup</b> and choose a backup password. Keep it in a safe place. Without it, nobody can restore the backup.</div></li></ol>
+  <p class="sm mut">Disk not in the list? In Finder, choose Go, then Connect to Server. Enter <code>smb://flint4.local/${n}</code> ${copy('smb://flint4.local/'+h.name,'the address')} Then try step 2 again.</p>`;
+  if(h.type==='media')return`<p>On the TV or player, open the media app and choose <b>“Sample router”</b>. No password is needed.</p>`+also(h);
+  const a=h.access;return addr(s,h)+(h.show?'':'<p>This share is not in the network list. Type the address.</p>')+(a==='acc'?'<p>Sign in with:</p>'+cred(h):a==='guest'?`<p>No password is needed. Everyone on your home network can ${h.gw==='1'?'open and change':'open'} the files.</p>`:`<p>Everyone on your home network can ${h.gw==='1'?'open and change':'open'} the files without a password. ${h.gw==='1'?'You can also':'To change files,'} sign in:</p>`+cred(h))}
+const also=h=>`<p>To add or change files from a computer, also share this folder as a Shared folder.</p><div>${B('Also share it as a Shared folder…','also',h.id)}</div>`;
+const after=(s,h)=>connect(s,h)+(h.type==='tm'?'<p class="sm mut">Before you trust this disk, restore one file from it.</p>':'');
+const missing=(s,h)=>{const x=dk(s,h.disk);return x.in&&!at(x.tree,h.path)};
+const LV={1:'can change files',0:'can only read'};
+function shState(s,h){const x=dk(s,h.disk),up=x.in&&!x.ej,t=h.type==='media'?`Media library${h.path.length?'':`, all of ${x.nm}`} · No password`:`${h.path.length?TYPES[h.type].t:`All of ${x.nm}`} · ${h.access==='guest'?'guests only':h.people.map(p=>esc(p.name)).join(', ')+(h.access==='both'?' and guests':'')}`;
+  if(s.busy)return['inf','Applying…','This takes a few seconds.'];
+  if(!up)return['wa','Not connected',t];
+  if(h.paused)return['','Paused',`Paused since ${h.paused}. Settings and files are safe.`];
+  if(missing(s,h))return['wa','Folder not found',`The folder ${esc(h.path.join('/'))} is not on the disk.`];
+  return['ok','On',t]}
+function shRow(s,h){const[c,b,t]=shState(s,h),n=esc(h.name),x=dk(s,h.disk),ms=!h.paused&&!x.ej&&missing(s,h);return`<li class="shr ${h.paused?'off':''}" data-k="row-${h.id}"><div><b id="rw-${h.id}" tabindex="-1">${n}</b><span class="sm mut">${t}</span></div><span class="bg ${c}">${b}</span>
+  <div class="acts">${s.busy?'':h.type==='media'?`${h.paused?B('Resume','resume',h.id,'s',`aria-label="Resume ${n}"`):B('Pause','modal','pause|'+h.id,'s g',`aria-label="Pause ${n}"`)}${B('Details','modal','share|'+h.id,'s g',`aria-label="Details of ${n}"`)}${B('Delete…','modal','del|'+h.id,'s g',`aria-label="Delete the share ${n}"`)}`:`${h.paused?B('Resume','resume',h.id,'s',`aria-label="Resume ${n}"`):ms?'':B('How to connect','modal','connect|'+h.id,'s g wd',`aria-label="How to connect to ${n}"`)+B('Pause','modal','pause|'+h.id,'s g',`aria-label="Pause ${n}"`)}${B('Edit','modal','edit|'+h.id,'s g',`aria-label="Edit ${n}"`)}<details class="menu" data-k="menu-${h.id}"><summary aria-label="More for ${n}">More</summary><div>${h.paused||ms?'':B('How to connect','modal','connect|'+h.id,'g nwd',`aria-label="How to connect to ${n}"`)}${B('Details','modal','share|'+h.id,'g',`aria-label="Details of ${n}"`)}${B('Delete share…','modal','del|'+h.id,'g',`aria-label="Delete the share ${n}"`)}</div></details>`}</div></li>`}
+function meter(s,x){
+  const h=on(s,x.id),n=freeN(x),t=freeT(x),f=n/x.size,tm=h.filter(y=>y.type==='tm').length,only=tm===h.length,full=n<1,low=f<.05,warn=(low||full)&&!only,p=Math.min(100,100-f*100);
+  const two=low||full?(only?'This is normal. Time Machine deletes its oldest backups when it needs space.':full?'Devices cannot save more files.':tm?'Backups and files share this disk.':'Delete files, or use another disk for new files.'):'';
+  return`<div class="meter ${warn?'low':''}" data-k="meter"><div class="trk" role="meter" aria-label="Space on ${x.nm}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}" aria-valuetext="${gb(x.used)} used, ${t} free"><i style="width:${p.toFixed(1)}%"></i><b>${warn?ic('warn'):''}${t} free${warn?full?' · Full':' · Almost full':x.ro?' · Read only':''}</b></div>${two?`<p class="sm">${two}</p>`:''}</div>`}
+const eraseB=(x,c='')=>B(x.fs==='blank'||x.fs==='broken'?'Format this disk…':opens(x)&&on(cur(),x.id).length?'Format this disk…':'Erase and format…','format',x.id,c);
+const advFormat=x=>`<details class="adv" data-k="adv-${x.id}"><summary>Advanced</summary><div><p><b>Format this disk ${x.fs==='ext4'?'again':''}</b></p><p class="sm">Deletes everything on the disk and makes it empty.</p><div>${eraseB(x)}</div></div></details>`;
+function bay(s,x){const h=on(s,x.id),up=x.in&&!x.ej,busy=s.job?.disk===x.id,dn=h.find(y=>y.id===s.done),F=FS[x.fs],use=h.length>0,empty=x.used<2&&opens(x);let nx='';
+  const lvl=[up,opens(x)&&!busy,false],R=['Connected','Prepared','Shared'];
+  const N=(t,p,b)=>`<div class="next"><h3>${t}</h3>${p?`<p>${p}</p>`:''}<div class="row">${b}</div></div>`,chk=B('Check again','check',x.id,'p');
+  const bdg=!x.in?['wa','Not connected']:x.ej?['ok','Safe to unplug']:busy?['inf','Working']:h.length&&!x.ro?['ok','Connected']:F.b;
+  if(busy)nx=progress(s);
+  else if(x.in&&x.ej)nx=al('ok',`<p><b>You can unplug ${x.nm} now.</b> To use it again, unplug it and plug it in.</p>`);
+  else if(x.in&&dn&&!dn.paused)nx=`<div class="next"><h3 id="next-h" tabindex="-1">${dn.type==='media'?`${q(dn)} is ready for TVs and players`:dn.type==='shared'?`${q(dn)} is ready. This is how devices connect`:'Next: add the disk on your Mac'}</h3>${after(s,dn)}<div>${B('Done','hide')}</div></div>`;
+  else if(!x.in||h.length)nx='';
+  else if(empty)nx=N('Next: add a share','The disk is empty and ready.',B('Add a share…','use',x.id,'p'));
+  else if(x.fs==='blank'||x.fs==='broken')nx=N(F.h,F.say,eraseB(x,'p'));
+  else if(opens(x))nx=N(F.h,(x.fs==='ntfs'&&!x.ro?'People can open and change the files. A power cut or an unsafe removal can damage them.':F.say)+(x.fs==='ext4'?'':'<br>Its files stay when you share it.'),B('Add a share…','use',x.id,'p')+(x.ro?B('Allow changes…','modal','allow|'+x.id):''));
+  else nx=N(F.h,F.say,chk+eraseB(x));
+  const roNote=x.ro&&h.length&&up&&!busy?`<div class="row sm"><span>This Windows disk is read only.</span>${L('Allow changes…','modal','allow|'+x.id)}</div>`:'';
+  return`<section class="c bay" data-k="bay-${x.id}" aria-labelledby="dh-${x.id}"><div class="art">${ART[x.art]}<div><b>${gb(x.size)}</b><div class="sm mut">Serial ends in ${x.sn}${x.in?`<br>USB port ${x.port}`:''}</div></div><div class="dact">${!x.in&&h.length?B('Forget…','modal','forget|'+x.id,'s',`aria-label="Forget ${x.nm}"`):up||busy?B('Eject','modal','eject|'+x.id,'s w',`aria-label="Eject ${x.nm}" ${busy?'disabled':''}`):''}${B('Details','modal','disk|'+x.id,'s',`aria-label="Details of ${x.nm}" ${busy?'disabled':''}`)}</div></div>
+  <div style="display:grid;gap:18px;align-content:start;min-width:0"><div class="head"><div><h2 id="dh-${x.id}" class="dnm" tabindex="-1">${x.nm}</h2>${!use&&up&&!busy&&opens(x)?`<p class="sm mut">${empty?'Empty':esc(x.label)} · ${freeT(x)} free</p>`:''}</div><span class="bg ${bdg[0]}">${bdg[1]}</span></div>
+  ${use&&!busy?(up?meter(s,x):''):`<ol class="rail" data-k="rail" aria-label="Setup of ${x.nm}">${R.map((r,i)=>`<li class="${lvl[i]?'on':''} ${lvl[i]&&lvl[i+1]?'go':''}">${r}<span class="vh">${lvl[i]?': yes':': not yet'}</span></li>`).join('')}</ol>`}
+  ${nx}${roNote}${h.length&&!busy?`<ul style="display:grid;gap:12px">${h.map(y=>shRow(s,y)).join('')}</ul>`:''}
+  ${busy?'':`${h.length&&up&&!s.busy?`<div class="row foot">${B(ic('plus')+'Add a share','use',x.id,'',`aria-label="Add a share on ${x.nm}"`)}</div>`:''}${!h.length&&up&&opens(x)&&x.fs!=='ext4'?advFormat(x):''}`}</div></section>`}
+const reach=()=>`<section class="c" data-k="reach" aria-labelledby="reach-h"><div><h2 id="reach-h" tabindex="-1">Who can reach the shares</h2><p class="mut">This is for all shares on all disks.</p></div>
+  <ul class="zn"><li><div><label for="z-lan"><b>Home network</b></label><p>Computers, phones and TVs on your home network.</p></div><input class="swi" type="checkbox" role="switch" id="z-lan" checked disabled></li>
+  ${[['smart','Smart home','Smart plugs, cameras and speakers.'],['gwifi','Guest Wi-Fi','Visitors who use your guest Wi-Fi.'],['office','Office','Your own separate network.']].map(([i,t,p])=>`<li><div><label for="z-${i}"><b>${t}</b></label> <span class="bg soon">Coming soon</span><p>${p}</p></div><input class="swi" type="checkbox" role="switch" id="z-${i}" disabled></li>`).join('')}</ul></section>`;
+const usedBy=(s,a)=>s.shares.filter(h=>h.people.some(p=>p.name===a));
+const accounts=s=>s.accounts.length?`<section class="c" data-k="acc" aria-labelledby="acc-h"><h2 id="acc-h" tabindex="-1">Accounts</h2><ul style="display:grid;gap:8px">${s.accounts.map(a=>{const u=usedBy(s,a);return`<li class="row sp div" data-k="acc-${a}"><span><b>${a}</b> <span class="sm mut">· ${u.length?u.map(h=>`${esc(h.name)} (${h.paused?'paused':h.type==='tm'?'backups':LV[h.people.find(p=>p.name===a).write]})`).join(', '):'Not used by a share'}</span></span>${L('Remove','modal','acc|'+a,`aria-label="Remove the account ${a}"`)}</li>`}).join('')}</ul></section>`:'';
+function view(s){const ks=known(s),up=s.disks.filter(x=>x.in).length,act=active(s).length,pz=s.shares.filter(h=>h.paused&&live(s).some(x=>x.id===h.disk)).length;
+  return`<div><h1 id="top-h" tabindex="-1">USB sharing</h1><p class="mut">${ks.length?'Share your disks with the devices in your home.':'Connect a USB disk to share it with the devices in your home.'}</p></div>
+  ${s.shares.length?`<div class="row" data-k="stat">${act?'<span class="bg ok">Sharing is on</span>':`<span class="bg">${s.shares.every(h=>h.paused)?'All shares are paused.':'No share is active now.'}</span>`}<span class="sm">${act?`${act} active${pz?`, ${pz} paused`:''}`:''}</span></div>`:''}
+  ${ks.map(x=>bay(s,x)).join('')}${up<2?`<div class="port" data-k="port">${ic('usb')}<span>${up?'One USB port is free. Connect another disk and it shows here.':'No USB disk found. Connect one to the router and it shows here in a few seconds. Some large disks need their own power supply.'}</span></div>`:''}
+  ${reach()}${accounts(s)}<p class="sm mut" data-k="foot">Only USB disks show here. The router’s own storage is never offered.</p>
+  ${s.toast?`<div class="toast " data-k="toast"><p>${s.toast.t}</p><span class="row">${s.toast.b||''}${B('Hide','untoast','','s g','aria-label="Hide this message"')}</span></div>`:''}`}
+const JS={check:['Check the disk','Checked the disk'],stop:['Stop the shares','Stopped the shares'],unmount:['Disconnect the disk','Disconnected the disk'],part:['Make a partition','Made a partition'],format:['Make the file system','Made the file system'],mount:['Connect the disk','Connected the disk'],folder:['Make the folder','Made the folder'],share:['Start sharing','Started sharing']};
+const MS={check:900,stop:800,unmount:900,part:900,format:2400,mount:900,folder:700,share:800};
+const jl=j=>`<ol class="job">${j.steps.map((k,i)=>{const st=i<j.at?'ok':i===j.at?(j.err?'bad':'now'):'';return`<li class="${st}">${st==='ok'?ic('ok'):st==='bad'?ic('bad'):'<span class="dot"></span>'}<span>${JS[k][st==='ok'?1:0]}${st==='bad'?': stopped here':''}</span></li>`}).join('')}</ol>`;
+function progress(s){const j=s.job,x=dk(s,j.disk);
+  if(j.err){const F={check:['The disk was removed','<b>Nothing was erased.</b> The disk was disconnected before the work started.'],pulled:['The disk was removed','It is not ready to use. Its files are probably gone.'],mount:['The disk was removed','The work stopped before sharing started.']}[j.err];
+    return`<h3 id="job-h" tabindex="-1" class="jh">${F[0]}</h3>${al('de',`<p>${F[1]}</p>${x.in?'':'<p>Connect it again to continue.</p>'}`)}${jl(j)}<div class="row">${B('Try again','retry','','p',x.in?'':'disabled aria-describedby="rt"')}${B('Close','closeJob')}${x.in?'':'<span id="rt" class="sm mut">The disk is not connected.</span>'}</div>`}
+  return`<h3 id="job-h" tabindex="-1" class="jh">${j.erase?'Formatting':'Setting up'} ${x.nm}</h3>${jl(j)}<p class="sm mut">Time: ${Math.floor(j.sec/60)} min ${String(j.sec%60).padStart(2,'0')} s</p>${al('wa','<p><b>Do not disconnect the disk or turn off the router.</b></p><p>You can close this page. The router continues.</p>')}${study('Simulated and fast. A real disk takes longer.')}`}
+function run(id,o){const s=cur(),x=dk(s,id),sh=on(s,id).length>0,e=!!o.erase;
+  s.job={disk:id,erase:e,fmt:o.fmt,label:o.label,plan:o.plan,at:0,sec:0,err:'',steps:['check',...(e?[...(sh?['stop']:[]),...(x.mounted?['unmount']:[]),'part','format','mount']:x.mounted?[]:['mount']),...(o.plan?[...(o.plan.isNew?['folder']:[]),'share']:[])]};
+  s.toast=null;foc='#job-h';clearInterval(T.sec);T.sec=setInterval(()=>{if(s!==cur()||!s.job||s.job.err)return clearInterval(T.sec);s.job.sec++;draw()},1000);tick(s)}
+function broke(s,x){s.shares=s.shares.filter(h=>h.disk!==x.id);Object.assign(x,{fs:'broken',label:'',used:0,tree:{},mounted:false,ro:false});}
+function tick(s){const j=s.job,k=j.steps[j.at],x=dk(s,j.disk);say(JS[k][0]);
+  T.job=setTimeout(()=>{if(s!==cur())return;
+    if(k==='part')broke(s,x);
+    if(k==='format')Object.assign(x,{fs:j.fmt,label:j.label});
+    if(k==='mount')x.mounted=true;
+    if(k==='share'){const p=j.plan,h=p.share;for(const y of h.people.length?p.people:[])if(!y.use&&!s.accounts.includes(y.user))s.accounts.push(y.user);
+      let n=x.tree;for(const f of h.path)n=n[f]??={};s.shares.push(h);s.done=h.id}
+    if(++j.at<j.steps.length){draw();return tick(s)}
+    s.job=null;s.d=null;clearInterval(T.sec);foc='#dh-'+x.id;if(j.plan)foc='#next-h';else s.toast={t:`${x.nm} is empty and ready.`,b:B('Add a share','use',x.id,'s')};say(j.plan?'Sharing started.':x.nm+' is empty and ready.');draw()},MS[k])}
+function halt(s,err){clearTimeout(T.job);s.job.err=err;foc='#job-h';say('The work stopped.');draw()}
+function unplug(s,id){const x=dk(s,id),j=s.job;x.in=false;
+  if(j&&!j.err&&j.disk===id){const k=j.steps[j.at];if(k==='format'||k==='part')broke(s,x);return halt(s,k==='part'||k==='format'?'pulled':j.erase&&['check','stop','unmount'].includes(k)?'check':'mount')}
+  draw()}
+function apply(s,o){s.busy=o.busy||'shares';s.toast=null;s.modal=null;s.d=null;if(o.foc)foc=o.foc;say('Applying the change.');
+  T.apply=setTimeout(()=>{if(s!==cur())return;s.busy='';o.fn?.();s.toast={t:o.done,b:o.btn||''};say(o.done.replace(/<[^>]*>/g,''));if(o.foc)foc=o.foc;draw()},1100)}
+const x2=(s,h)=>dk(s,h.disk).nm;
+const day=(d=new Date)=>d.toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+const built=(s,d)=>{const h=s.shares.find(y=>y.id===d.edit),x=dk(s,d.disk),t=d.type,path=d.f?target(d.f):h?h.path:[],base=h||{id:'mf_'+(++uid),disk:d.disk,paused:''};
+  const all=t==='tm'||(d.access==='both'&&d.gw==='1');
+  return{...base,type:t,name:t==='media'?path.at(-1)||x.nm:d.name,access:t==='shared'?d.access:'acc',gw:x.ro?'0':d.gw,show:d.show,path,people:!asks(d)?[]:d.people.map(p=>({name:who(p),write:x.ro?'0':all?'1':p.write,pw:p.use?h?.people.find(q=>q.name===p.use)?.pw||'':p.pw}))}};
+const diff=(s,h,n)=>{const a=uci(s,h),b=uci(s,n);return[...a.filter(l=>!b.includes(l)).map(l=>'- '+l),...b.filter(l=>!a.includes(l)).map(l=>'+ '+l)].join('\n')};
+function eraseBox(s,d,x,e){const o=others(s,x.id),h=on(s,x.id),tms=h.filter(y=>y.type==='tm');
+  return`<div class="al de" data-k="loss">${ic('bad')}<div style="min-width:0;flex:1"><p><b>This deletes everything on the disk${h.length||(opens(x)&&x.used>1)?':':'.'}</b></p>${opens(x)?`<dl class="kv k2">${x.used>1?`<dt>Files</dt><dd>${gb(x.used)}${tops(x)?` in ${tops(x)}`:''}</dd>`:''}${h.length?`<dt>Shares</dt><dd>${h.map(y=>esc(y.name)+(y.paused?' (paused)':'')).join(', ')}</dd>`:''}</dl>`:x.fs==='unknown'?'<p>The router cannot open it, so it cannot show you what is on it.</p>':''}${tms.length?'<p>This disk has a Time Machine share. Its backups will be deleted.</p>':''}</div></div>
+  ${h.length?`<div><p><b>This stays:</b></p><dl class="kv k2"><dt>Accounts</dt><dd>${s.accounts.join(', ')}</dd>${o.length?`<dt>Other disk</dt><dd>${o.map(y=>y.nm).join(', ')}</dd>`:''}</dl></div>`:''}`}
+const eraseOk=(s,d,x,e)=>{const o=others(s,x.id);return`${o.length?`<div><label class="ck"><input type="checkbox" id="sure" data-b="d.sure" ${d.sure?'checked':''} ${e.sure?'aria-invalid="true"':''}><span>I want to erase the <b>${x.nm}</b>, not the ${o.map(y=>y.nm).join(', ')}.</span></label>${e.sure?`<p class="err">${e.sure}</p>`:''}</div>`:''}${inp('d','word','Type <b>erase</b> to confirm',d.word,e.word,{hint:'Nothing changes on the disk before you press the button.'})}`};
+const steps=d=>d.type==='media'?['type','folder']:d.type==='tm'?['type','folder','who']:['type','folder','access','who'];
+const KEYS={type:/^type$/,folder:/^(folder|name|disk)$/,access:/^x$/,who:/./};
+function dialog(s){const m=s.modal;if(!m)return'';const[k,id]=m.split('|'),x=dk(s,id),h=s.shares.find(y=>y.id===id),d=s.d,e=d&&d.tried&&(k==='use'||k==='edit')?errs(s,d):{};
+  const w=(t,b,a,l='')=>`<h2 id="dlg-h" tabindex="-1">${t}</h2>${b}<div class="act">${l?`<span class="lft">${l}</span>`:''}${a}</div>`,no=B('Cancel','close'),ok=B('Close','close','','p'),dc=y=>y.in?'':al('wa','<p>The disk was disconnected. Connect it again to continue.</p>');
+  const md=h&&h.type==='media',more=h&&!md&&active(s,h.id).some(y=>y.type!=='media'),n=h&&esc(h.name),fl=h&&!h.paused&&conns(s,h).length?h.files||0:0;
+  if(k==='use'){const st=steps(d),n=st[d.step],last=d.step===st.length-1,E=d.tried?errs(s,d):{},f=()=>`<div style="display:grid;gap:14px" data-k="ff">${d.f?folder(s,d,E.folder):''}</div>`,nm=()=>inp('d','name','Name on the network',d.name,E.name,{hint:'Other devices see this name.'});
+    const P={type:['What do you want to add?',()=>typeCards(s,d,x)],
+    folder:[d.type==='tm'?'Which folder do you want to use for backups?':d.type==='media'?'Which folder has your media?':'Which folder do you want to share?',()=>f()+(d.type==='media'?'<p>TVs and players on your home network can play these files. No password is needed, and nobody can change the files.</p><p class="sm mut">To add or change files from a computer, also share this folder as a Shared folder. You can do this in the next window.</p>':nm())+(d.type==='tm'?tmNote(s,d,x):'')],
+    access:['Who can open it?',()=>accessQ(d)],
+    who:[d.type==='tm'?'Who can back up here?':d.access==='guest'?'What can guests do?':'What can each person do?',()=>(asks(d)?people(s,d,E,x):'')+(d.type==='shared'&&d.access!=='acc'?guestQ(d,x):'')+(d.type==='shared'?showQ(d):'')]}[n];
+    return w(P[0],`<p class="sm mut" style="order:-1">Add a share on ${x.nm} · Step ${d.step+1} of ${st.length}</p>`+P[1]()+(E.disk?`<p class="err">${E.disk}</p>`:dc(x))+(last?tech('new','Settings (UCI)\n'+uci(s,built(s,d)).join('\n'),d.type==='media'?MRL:'Samba (/var/etc/smb.conf)\n'+smb(s,built(s,d))):''),no+(d.step?B('Back','back'):'')+(d.f?.mode==='roempty'&&n==='folder'?'':last?B('Start sharing','go','','p'):B('Next','next','','p')))}
+  if(k==='edit'&&h){const tm=h.type==='tm',y=dk(s,h.disk),nh=built(s,d),df=diff(s,h,nh),pc=d.people.some(p=>p.chg);
+    return w(`Edit “${n}”`,inp('d','name','Name on the network',d.name,e.name)+(d.name!==h.name?al('wa',tm?'<p><b>The Mac loses its backup disk.</b> After you save, add the disk again on the Mac, in System Settings &gt; General &gt; Time Machine.</p>':`<p>Saved connections to “${n}” stop working. Devices must connect again with the new name. The folder on the disk keeps its name.</p>`):'')
+    +`<div class="div">${d.f?`<p>The folder ${esc(h.path.join('/'))} is not on the disk. Choose the folder again.</p>${folder(s,d,e.folder)}`:`<p>Folder: <b>${h.path.length?`${esc(h.path.join('/'))}, on ${y.nm}`:`The whole disk, ${y.nm}`}</b></p><p class="sm mut">To share another folder, add a new share.</p>`}</div>`
+    +(tm?'':`<div class="div" style="display:grid;gap:10px"><p class="lb">Who can open it?</p>${accessQ(d)}</div>`)
+    +(asks(d)?`<fieldset class="div" style="display:grid;gap:12px"><legend class="lb" style="float:left">${tm?'Who can back up here?':'What can each person do?'}</legend>${people(s,d,e,y)}</fieldset>`:'')
+    +(!tm&&d.access!=='acc'?guestQ(d,y):'')+(tm?'':showQ(d))
+    +(h.paused?'<p class="sm mut">The share is paused. The changes apply after you resume.</p>':active(s,h.id).length||conns(s,h).length?'<p class="sm mut">When you save, connected devices disconnect for a few seconds.</p>':'')
+    +tech('edit',df||pc?'These settings change (- old, + new)\n'+(df||'None')+(pc?'\n\nThe new password goes to /etc/samba/smbpasswd.':'')+(h.paused?'':'\n\n'+RL):'Nothing changed yet.'),no+B('Save','save','','p'),L('Delete share…','modal','del|'+h.id))}
+  if(k==='format'){const er=x.fs!=='blank',ce=d.tried?cerr(s,d):{},had=on(s,x.id).some(y=>y.type==='tm');
+    return w(opens(x)&&x.fs==='ext4'?`Format ${x.nm} again?`:er&&x.fs!=='broken'?`Erase and format ${x.nm}?`:`Format ${x.nm}`,did(x)+(er?eraseBox(s,d,x,ce):'<p>The disk is empty, so nothing is lost.</p>')
+    +`<fieldset style="display:grid;gap:10px"><legend class="lb" style="margin-bottom:10px">How will you use this disk?</legend><label class="op"><input type="radio" name="fmt" id="fmt-ext4" data-b="d.fmt" value="ext4" ${d.fmt==='ext4'?'checked':''}><span><b style="color:var(--fg)">Keep it connected to the router</b> <em class="fmt">ext4</em> <em class="rec">Recommended</em><span>Best for sharing at home and for backups. All your computers can use it over the network. If you connect the disk directly to a Windows PC or a Mac, that computer cannot read it.</span></span></label>
+    <label class="op"><input type="radio" name="fmt" id="fmt-exfat" data-b="d.fmt" value="exfat" ${d.fmt==='exfat'?'checked':''}><span><b style="color:var(--fg)">Move it between the router and a computer</b> <em class="fmt">exFAT</em><span>Opens directly on Windows and Mac, and also works over the network. Backups are not tested on this format. A power cut can damage files more easily, so always eject it first.</span></span></label></fieldset>`
+    +inp('d','label','Name of the disk',d.label,ce.label,{hint:'Up to 11 letters, numbers or dashes.'})+(er?eraseOk(s,d,x,ce):'')+dc(x)+techFormat(x,d.label),no+B(er?'Erase and format':'Format','formatGo','',er?'x':'p',x.in?'':'disabled'))}
+  if(k==='inuse')return w('A device is using this disk now',`<p>Wait, or stop it and continue. Files that are being copied can be incomplete.</p>`,B('Wait','close','','p')+B('Stop it and continue','formatIt',id));
+  if(k==='connect'&&h)return w(`Connect to “${n}”`,after(s,h),ok);
+  if(k==='pause'&&h)return w(`Pause “${n}”?`,(fl?al('wa',`<p><b>${fl} files are open.</b> Files that are being copied can be incomplete.</p>`):'')+`<p>${md?'TVs and players cannot play it until you resume. The settings and files stay.':'Devices cannot open it until you resume. The settings, accounts and files stay.'}</p>${more?'<p>Other shares on this router disconnect for a few seconds.</p>':''}`+tech('pause',md?`uci del_list ${mpath(s,h)}\n${MRL}`:`uci set samba4.${h.id}=mf_paused\n${RL}`),no+B('Pause','pauseGo',id,'p'));
+  if(k==='resume'&&h)return w(`Resume “${n}”?`,'<p>Other shares disconnect for a few seconds.</p>'+tech('resume',`uci set samba4.${h.id}=sambashare\n${RL}`),no+B('Resume','resumeGo',id,'p'));
+  if(k==='del'&&h){const only=h.people.map(p=>p.name).filter(a=>usedBy(s,a).length===1);return w(`Delete the share “${n}”?`,`<p>The router forgets this share: ${md?'its folder and its settings':'its name, its folder and who has access'}.</p><p><b>The files stay on the disk</b>, ${h.path.length?`in the folder ${esc(h.path.join('/'))}`:`the ${x2(s,h)}`}.</p>${h.type==='tm'?'<p>The Mac cannot back up here any more. The old backup stays on the disk.</p>':''}${more?'<p>Other shares on this router disconnect for a few seconds.</p>':''}${h.paused?'':'<p>Do you need a break only? Pause keeps the settings.</p>'}${only.map(a=>`<label class="ck"><input type="checkbox" id="rm-${a}" data-b="d.rm.${a}" ${d.rm[a]?'checked':''}><span>Also remove the account <b>${a}</b>. No other share uses it.</span></label>`).join('')}`+tech('del',md?`uci del_list ${mpath(s,h)}\n${MRL}`:`uci delete samba4.${h.id}\n${RL}`),no+(h.paused?'':B('Pause instead','modal','pause|'+id))+B('Delete share','delGo',id,'x'))}
+  if(k==='share'&&h){const y=dk(s,h.disk),c=conns(s,h),st=shState(s,h);return w(`${n} <span class="bg ${st[0]}">${st[1]}</span>`,`<dl class="kv"><dt>Type</dt><dd>${TYPES[h.type].t}</dd><dt>Disk</dt><dd>${y.nm}, ${h.path.length?'folder '+esc(h.path.join('/')):'the whole disk'}</dd><dt>${md?'Password':'People'}</dt><dd>${md?'Not needed. Nobody can change the files.':[...h.people.map(p=>`${esc(p.name)} ${h.type==='tm'?'(backups)':LV[p.write]}`),...(h.access!=='acc'?[`guests ${LV[h.gw]}`]:[])].join(' · ')}</dd>${md||h.type==='tm'?'':`<dt>Network list</dt><dd>${h.show?'Shows this share':'Does not show this share'}</dd>`}${md?'':`<dt>Connected now</dt><dd>${c.map(r=>`${r[0]} (${r[1]}), since ${r[2]}`).join('<br>')||'No device is connected now.'}</dd>`}</dl>${md?connect(s,h):addr(s,h)}`+techShare(s,h),(md?'':B('Edit','modal','edit|'+id))+ok)}
+  if(k==='disk')return w(x.nm,`<dl class="kv"><dt>Size</dt><dd>${gb(x.size)}</dd>${opens(x)&&x.in?`<dt>Space</dt><dd>${gb(x.used)} used, ${freeT(x)} free</dd>`:''}<dt>Serial number</dt><dd>Ends in ${x.sn}</dd>${x.in?`<dt>USB port</dt><dd>${x.port}</dd>`:''}<dt>State</dt><dd>${x.in?FS[x.fs].b[1]:'Not connected'}</dd>${x.in?`<dt>Health</dt><dd>${x.fs==='ext4'?'No errors found by the file system. This is not a full test of the disk.':'Not known'}</dd>`:''}</dl>`+(x.in?techDisk(x)+(opens(x)?advFormat(x):''):''),ok);
+  if(k==='allow')return w('Allow changes on this Windows disk?',`<p>A power cut or an unsafe removal can damage files. Keep another copy of important files. On the Windows PC, always choose Eject before you move the disk.</p>${on(s,id).length?'<p>Sharing from this disk stops for a few seconds.</p>':''}`+tech('allow','New mount options: '+MOUNT.ntfsrw),B('Keep read only','close')+B('Allow changes','allowGo',id,'p'));
+  if(k==='acc'){const u=usedBy(s,id);return u.length?w(`${id} is in use`,`<p>${id} is used by ${and(u.map(y=>esc(y.name)))}. Take ${id} off ${u.length>1?'these shares':'this share'} first.</p>`,ok):w(`Remove the account ${id}?`,'<p>Its files stay on the disk.</p>'+tech('acc','Removes the account from /etc/passwd and /etc/samba/smbpasswd. It has no router login.'),no+B('Remove','accGo',id,'x'))}
+  if(k==='forget')return w(`Forget ${x.nm}?`,`<p>The router removes the disk and its shares (${on(s,id).map(y=>esc(y.name)).join(', ')}) from its settings. <b>The files on the disk stay.</b></p>`,no+B('Forget this disk','forgetGo',id,'x'));
+  if(k==='eject')return w(`Eject ${x.nm}?`,'<p>Its files will not be available on the network.</p>',no+B('Eject','ejectGo',id,'w f'));
+  return''}
+const key=n=>n.nodeType===1?(n.id||n.dataset.k||''):'';
+function morph(o,n){let i=0;for(const c of[...n.childNodes]){let m=o.childNodes[i];const k=key(c);
+    if(k&&(!m||key(m)!==k)){const f=[...o.childNodes].slice(i).find(x=>key(x)===k);if(f){o.insertBefore(f,m||null);m=f}}
+    if(!m)o.append(c);
+    else if(m.nodeType!==c.nodeType||m.nodeName!==c.nodeName||key(m)!==k)o.insertBefore(c,m);
+    else if(c.nodeType===3){if(m.data!==c.data)m.data=c.data}
+    else if(c.nodeType===1&&!m.classList.contains('wires')){
+      for(const a of[...m.attributes])if(!c.hasAttribute(a.name)&&!(a.name==='open'))m.removeAttribute(a.name);
+      for(const a of c.attributes)if(m.getAttribute(a.name)!==a.value)m.setAttribute(a.name,a.value);
+      morph(m,c);
+      if(m.nodeName==='INPUT'){if(/radio|checkbox/.test(m.type))m.checked=c.hasAttribute('checked');else if(m.value!==(c.getAttribute('value')||''))m.value=c.getAttribute('value')||''}
+      if(m.nodeName==='SELECT')m.value=(c.querySelector('option[selected]')||c.options[0])?.value??''}
+    i++}
+  while(o.childNodes.length>n.childNodes.length&&o.childNodes.length>i)o.lastChild.remove()}
+const put=(el,html)=>{const t=document.createElement('div');t.innerHTML=html;morph(el,t)};
+const say=t=>{$(sheet.open?'#say2':'#say').textContent=t};
+function draw(){const s=cur();put($('#scr'),view(s));
+  const h=dialog(s),had=$('#dlg');if(!h&&s.modal)s.modal=null;
+  put($('#modal'),h?`<dialog id="dlg" aria-labelledby="dlg-h"><div class="dl">${h}</div></dialog>`:'');
+  const dl=$('#dlg');if(dl&&!dl.open){dl.showModal();foc=foc||'#dlg-h'}
+  if(had&&!dl&&!foc){const b=opener&&$(opener);(b||$('#top-h')).focus()}
+  desk(s);
+  if(foc){const f=foc;foc='';const t=$(f)||$('#top-h');t?.focus({preventScroll:true});const r=t?.getBoundingClientRect();if(r&&(r.top<0||r.top>innerHeight*.75))t.scrollIntoView({block:t.closest('dialog')?'nearest':'start',behavior:'instant'})}}
+function desk(s){const D=(l,a,v='',g='')=>`<button type="button" class="dbtn ${g}" data-a="${a}" data-v="${v}">${l}</button>`;
+  const f=active(s).find(h=>h.id===s.done&&h.type==='shared')||active(s).find(h=>h.type==='shared'&&!conns(s,h).length);
+  const open=f?D(`Open “${esc(f.name)}”`,'macOpen',f.id,'go'):'';
+  const MT=[s.shares.some(h=>conns(s,h).length)?'Is connected to a share':active(s).some(h=>h.type!=='media')?'Can see the share':'Does not see a share yet',open];
+  const was=document.activeElement.closest?.('#rig li')?.dataset.k;
+  put($('#rig'),`<li data-k="r">${ART.router}<div><b>Your router</b><small>${s.disks.filter(x=>x.in).length} of 2 USB ports in use</small>${s.shares.length&&!s.job?D('Restart it','restart'):''} </div></li>${s.disks.map((x,i)=>`<li data-k="${x.id}" class="${i?'d2':''} ${x.in?'':'off'}"><span class="cable"></span>${ART[x.art]}<div><b>${x.nm}</b><small>${x.in?(x.ej?'Ejected. Safe to disconnect':(x.real||FS[x.fs].real)):'Not connected'}</small>${x.in?D('Unplug','unplug',x.id):D('Plug in','plug',x.id,'go')}</div></li>`).join('')}<li data-k="mac">${ART.mac}<div><b>Your Mac</b><small>${MT[0]}</small>${MT[1]}</div></li>`);
+  if(was&&!document.activeElement.closest('#rig')&&!foc){const l=$(`#rig [data-k="${was}"]`);if(l){l.tabIndex=-1;($('button',l)||l).focus({preventScroll:true})}}}
+const setP=(s,path,val)=>{const a=path.split('.'),k=a.pop();a.reduce((o,p)=>o[p],s)[k]=val};
+const getP=(s,path)=>path.split('.').reduce((o,p)=>o[p],s);
+const bad=()=>{foc='';draw();const r=$('#dlg')||$('#scr'),t=r.querySelector('[aria-invalid=true]')||r.querySelector('.err');if(t){if(!t.matches('input,select'))t.tabIndex=-1;t.focus();t.scrollIntoView({block:'center',behavior:'instant'})}return 0};
+const OPEN={
+  use:(s,id)=>{s.d={disk:id,type:'shared',step:0,access:'acc',gw:'0',show:true,name:'',named:false,f:null,people:[person('',dk(s,id).ro?'0':'1')],tried:false}},
+  edit:(s,id)=>{const h=s.shares.find(y=>y.id===id),x=dk(s,h.disk);s.d={edit:id,disk:h.disk,type:h.type,name:h.name,named:true,f:null,access:h.access,gw:h.gw,show:h.show,people:h.people.map(p=>({use:p.name,user:'',pw:'',write:p.write,fixed:true,chg:null})),tried:false};if(!x.ej&&missing(s,h))fstart(s.d)},
+  format:(s,id)=>{s.d={disk:id,fmt:'ext4',label:'DATA',word:'',sure:false,tried:false}},
+  del:s=>{s.d={rm:{}}}};
+const undone=(s,id)=>{if(!s.shares.some(h=>h.id===s.done))s.done=''};
+const freshPw=p=>{p.pw=madeUp()};
+const A={
+  use:(s,id)=>{OPEN.use(s,id);freshPw(s.d.people[0]);s.modal='use|'+id},
+  modal:(s,v)=>{const[k,id]=v.split('|');OPEN[k]?.(s,id);s.modal=v;foc=$('#dlg')?'#dlg-h':''},
+  close:s=>{s.modal=null;s.d=null},
+  next:s=>{const d=s.d,st=steps(d),K=KEYS[st[d.step]];d.tried=true;if(Object.keys(errs(s,d)).some(k=>K.test(k)))return bad();d.tried=false;d.step++;if(st[d.step]==='folder'&&d.f?.ft!==d.type){d.named=false;fstart(d);d.f.ft=d.type}foc='#dlg-h'},
+  back:s=>{s.d.step--;s.d.tried=false;foc='#dlg-h'},
+  also:(s,id)=>{const h=s.shares.find(y=>y.id===id);OPEN.use(s,h.disk);freshPw(s.d.people[0]);s.d.step=1;s.d.want=h.path;fstart(s.d);s.d.f.ft='shared';s.modal='use|'+h.disk;opener='#dh-'+h.disk;foc='#dlg-h'},
+  go:s=>{const d=s.d;d.tried=true;if(Object.keys(errs(s,d)).length)return bad();const x=dk(s,d.disk),h=built(s,d);s.modal=null;run(x.id,{plan:{share:h,people:d.people,isNew:!at(x.tree,h.path)}})},
+  fagain:s=>{fstart(s.d);foc='#fold0'},
+  chg:(s,i)=>{const p=s.d.people[i];p.chg=p.chg?null:{pw:'',show:false};foc=p.chg?`#d-people-${i}-chg-pw`:`#dlg [data-a=chg][data-v="${i}"]`},
+  save:s=>{const d=s.d;d.tried=true;if(Object.keys(errs(s,d)).length)return bad();const h=s.shares.find(y=>y.id===d.edit),n=built(s,d),pc=d.people.filter(p=>p.chg);
+    if(!diff(s,h,n)&&!pc.length){A.close(s);s.toast={t:'Nothing changed.'};return}
+    const fn=()=>{for(const p of d.people)if(!p.use&&!s.accounts.includes(p.user))s.accounts.push(p.user);let t=dk(s,n.disk).tree;if(d.f)for(const f of n.path)t=t[f]??={};pc.forEach(c=>{for(const y of[...s.shares,n])for(const p of y.people)if(p.name===c.use)p.pw=c.chg.pw});s.shares=s.shares.map(y=>y===h?n:y);if(n.type==='tm'&&n.name!==h.name&&!n.paused)s.done=n.id};
+    if(h.paused){fn();s.done=s.done===h.id?'':s.done;A.close(s);s.toast={t:'Saved. The changes apply after you resume.'};foc='#rw-'+h.id;return}
+    apply(s,{fn,done:'Saved. Devices can connect again.',foc:'#rw-'+h.id})},
+  pauseGo:(s,id)=>{const h=s.shares.find(y=>y.id===id);apply(s,{foc:'#rw-'+id,done:`“${esc(h.name)}” is paused.`,btn:B('Resume','resume',id,'s',`aria-label="Resume ${esc(h.name)} now"`),fn:()=>{h.paused=day();h.files=0;h.conn=null;if(s.done===id)s.done=''}})},
+  resume:(s,id)=>{const md=s.shares.find(y=>y.id===id).type==='media';if(!md&&active(s,id).some(y=>y.type!=='media')){s.modal='resume|'+id;s.toast=null;return}return A.resumeGo(s,id)},
+  resumeGo:(s,id)=>{const h=s.shares.find(y=>y.id===id),x=dk(s,h.disk);apply(s,{foc:'#rw-'+id,done:x.in&&!x.ej?`“${esc(h.name)}” is on again.`:`“${esc(h.name)}” is not paused now.`,fn:()=>{h.paused='';}})},
+  delGo:(s,id)=>{const h=s.shares.find(y=>y.id===id),x=dk(s,h.disk),rm=Object.keys(s.d.rm).filter(a=>s.d.rm[a]);apply(s,{foc:'#dh-'+x.id,done:`“${esc(h.name)}” is deleted. Its files are still on ${x.nm}.`,fn:()=>{s.shares=s.shares.filter(y=>y!==h);s.accounts=s.accounts.filter(a=>!rm.includes(a));undone(s,id)}})},
+  accGo:(s,a)=>{s.accounts=s.accounts.filter(y=>y!==a);A.close(s);s.toast={t:`The account ${a} is removed.`};foc=s.accounts.length?'#acc-h':'#top-h'},
+  format:(s,v)=>{const id=v;if(on(s,id).some(h=>conns(s,h).length)){s.modal='inuse|'+id;return}OPEN.format(s,id);s.modal='format|'+id;foc='#dlg-h'},
+  formatIt:(s,id)=>{on(s,id).forEach(h=>{h.conn=null;h.files=0});OPEN.format(s,id);s.modal='format|'+id;foc='#dlg-h'},
+  formatGo:s=>{const d=s.d,x=dk(s,d.disk);d.tried=true;if(!x.in||Object.keys(cerr(s,d)).length)return bad();s.modal=null;run(x.id,{erase:true,fmt:d.fmt,label:d.label})},
+  retry:s=>{const j=s.job,e=j.erase;s.job=null;if(e)A.format(s,j.disk);else A.use(s,j.disk);opener='#dh-'+j.disk},
+  closeJob:s=>{foc='#dh-'+s.job.disk;s.job=null;s.d=null},
+  check:(s,id)=>{const x=dk(s,id);s.toast={t:`Checked again. ${FS[x.fs].h}.`};say(s.toast.t)},
+  allowGo:(s,id)=>{const x=dk(s,id);apply(s,{foc:'#dh-'+id,done:'People can now change files on this disk, if their share permits it.',fn:()=>{x.ro=false}})},
+  forgetGo:(s,id)=>{s.shares=s.shares.filter(h=>h.disk!==id);undone(s,'');s.modal=null;foc='#top-h'},
+  ejectGo:(s,id)=>{s.modal=null;dk(s,id).ej=true;say(`You can unplug ${dk(s,id).nm} now.`);foc='#dh-'+id},
+  hide:s=>{const h=s.shares.find(y=>y.id===s.done),x=dk(s,h.disk);s.done='';foc='#dh-'+x.id},
+  gen:(s,b)=>{const p=getP(s,b);freshPw(p);p.show=true},
+  tog:(s,b)=>setP(s,b,!getP(s,b)),
+  addP:s=>{const d=s.d,p=person('',dk(s,d.disk).ro?'0':'1');freshPw(p);d.people.push(p);d.tried=false;foc=s.accounts.some(a=>!d.people.some(q=>q.use===a))?`#d-people-${d.people.length-1}-use`:`#d-people-${d.people.length-1}-user`},
+  rmP:(s,i)=>{s.d.people.splice(+i,1);foc='[data-a=addP]'},
+  credShow:(s,v)=>{const[id,i]=v.split('|'),p=s.shares.find(h=>h.id===id).people[+i];p.show=!p.show},
+  copy:(s,t,el)=>{const f=x=>{el.textContent=x;setTimeout(()=>{el.textContent='Copy'},1500)};navigator.clipboard?navigator.clipboard.writeText(t).then(()=>f('Copied'),()=>f('Not copied')):f('Not copied');return 0},
+  untoast:s=>{s.toast=null;foc='#top-h'},
+  restart:s=>{s.shares.forEach(h=>{h.conn=null;h.files=0});s.disks.forEach(x=>{if(x.in)x.ej=false});s.toast={t:'The router restarted.'+(s.shares.some(h=>h.paused)?' Paused shares stay paused.':' The shares are on again.')};say(s.toast.t)},
+  plug:(s,id)=>{const x=dk(s,id);x.in=true;x.ej=false;say(x.nm+' is connected.')},
+  unplug:(s,id)=>{unplug(s,id);say(dk(s,id).nm+' is disconnected.');return 0},
+  macOpen:(s,id)=>{const h=s.shares.find(y=>y.id===id),x=dk(s,h.disk),p=h.people[0];(h.conn??=[]).push(["Anna's MacBook",p?p.name:'guest',now(),'192.168.1.23']);if(s.done===id)s.done='';s.toast={t:`Anna’s MacBook opened “${esc(h.name)}”.`}}};
+const act=b=>{const{a,v}=b.dataset,mn=b.closest('.menu');if(!b.closest('dialog'))opener=mn?`#scr [data-k="${mn.dataset.k}"] summary`:b.closest('#scr')?`#scr [data-a="${a}"][data-v="${CSS.escape(v)}"]`:null;mn?.removeAttribute('open');if(A[a](cur(),v,b)!==0)draw()};
+document.addEventListener('click',ev=>{for(const m of document.querySelectorAll('.menu[open]'))if(!m.contains(ev.target))m.removeAttribute('open');const b=ev.target.closest('[data-a]');if(b&&!b.disabled)act(b)});
+document.addEventListener('input',ev=>{const t=ev.target,s=cur();if(ev.isComposing)return;
+  if(t.dataset?.f){fchange(s.d,t.dataset.f,t.value);return draw()}
+  const p=t.dataset?.b;if(!p)return;setP(s,p,t.type==='checkbox'?t.checked:t.value);const d=s.d;
+  if(p==='d.name'&&d)d.named=true;
+  draw()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches?.('#dlg input:not([type=radio]):not([type=checkbox])')){ev.preventDefault();$('#dlg').querySelector('[data-a=next],[data-a=go],[data-a=save],[data-a=formatGo]')?.click()}
+  if(ev.key==='Escape'){const m=ev.target.closest?.('.menu[open]');if(m){m.removeAttribute('open');$('summary',m).focus()}}});
+document.addEventListener('cancel',ev=>{if(ev.target.id==='dlg'){ev.preventDefault();A.close(cur());draw()}},true);
+const TRY=[['blank','Set up a new disk','Format it, add a share, and connect from the Mac.'],['use','Play and change the same folder','Open Details of Films. Then also share it as a Shared folder.'],['files','Use Time Machine beside other files','Add a share, then choose Time Machine. The files stay.'],['use','Pause, edit, delete','Pause Family. Then edit it: let guests read, or take ben off.'],['big','Choose from 700 folders','Add a share, then choose Music.'],['win','Use a Windows disk','Allow changes on the disk card, or keep it read only.']];
+const wideRail=matchMedia('(min-width:1024px)'),widePane=matchMedia('(min-width:1280px)'),menu=$('#menu'),sheet=$('#sheet');
+const more=()=>{const n=$('.nw nav');$('.nw').classList.toggle('more',n.scrollTop+n.clientHeight<n.scrollHeight-2)};
+function place(){const side=$('#side'),demo=$('#demo');
+  if(wideRail.matches&&menu.open)menu.close();if(widePane.matches&&sheet.open)sheet.close();
+  (wideRail.matches?$('#rail'):menu).append(side);(widePane.matches?$('#pane'):sheet).prepend(demo);more()}
+wideRail.addEventListener('change',place);widePane.addEventListener('change',place);addEventListener('resize',more);$('.nw nav').addEventListener('scroll',more);
+const toCurrent=()=>{const n=$('.nw nav'),c=$('[aria-current]',n);if(c.offsetParent&&c.offsetTop+c.offsetHeight>n.scrollTop+n.clientHeight-32)n.scrollTop=c.offsetTop+c.offsetHeight-n.clientHeight+40;more()};
+const openSheet=()=>{hideTip();if(menu.open)menu.close();sheet.showModal();$('#demo-h').focus()};
+$('#burger').addEventListener('click',()=>{menu.showModal();toCurrent();$('[aria-current]',menu).focus({preventScroll:true});hideTip()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-demo]'))openSheet();else if(e.target.closest('[data-shut]')||e.target===sheet)sheet.close();else if(e.target===menu||e.target.closest('#menu [aria-current]')){menu.close();hideTip()}});
+for(const g of document.querySelectorAll('.it[aria-controls]'))g.addEventListener('click',()=>{const was=g.getAttribute('aria-expanded')==='true';for(const o of document.querySelectorAll('.it[aria-controls]')){const x=o===g&&!was;o.setAttribute('aria-expanded',x);document.getElementById(o.getAttribute('aria-controls')).hidden=!x}more()});
+for(const t of document.querySelectorAll('.seg button'))t.addEventListener('click',()=>{const v=t.dataset.t;if(v==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;for(const o of document.querySelectorAll('.seg button'))o.setAttribute('aria-checked',o===t)});
+const hideTip=()=>$('.tip')?.remove();
+const tip=e=>{const t=e.target.closest?.('[aria-disabled=true]');if(!t||(e.type==='focusin'&&!t.matches(':focus-visible')))return hideTip();if(e.type==='click')e.preventDefault();hideTip();const d=document.createElement('div');d.className='tip';d.setAttribute('aria-hidden','true');d.textContent='Not part of this demo';(t.closest('dialog')||document.body).append(d);const r=t.getBoundingClientRect(),w=d.offsetWidth,h=d.offsetHeight,beside=!t.closest('dialog');d.style.left=(beside?r.right+8:Math.min(r.left+8,innerWidth-w-8))+'px';d.style.top=(beside?r.top+(r.height-h)/2:Math.max(8,r.top-h-4))+'px'};
+for(const k of['pointerover','focusin','click'])document.addEventListener(k,tip);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
+const load=(sc,go)=>{S.sc=sc;reset();foc='';opener=null;$('#sc').value=sc;$('#sch').textContent=SCF.find(x=>x[0]===sc)[2];draw();scrollTo({top:0,behavior:'instant'});if(go&&sheet.open){sheet.close();$('#top-h').focus({preventScroll:true})}};
+$('#sc').innerHTML=SCF.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
+$('#try').innerHTML=TRY.map(([sc,t,p])=>`<button type="button" data-sc="${sc}"><b>${t}</b>${p}</button>`).join('');
+$('#try').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(b){load(b.dataset.sc,1);say('New situation.')}});
+$('#sc').addEventListener('change',e=>{load(e.target.value);say('New situation.')});
+$('#again').addEventListener('click',()=>{load(S.sc);say('This situation starts again.')});
+place();toCurrent();
+load('blank');
+}
+</script>
+</body>
+</html>
