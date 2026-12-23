@@ -11,7 +11,7 @@ MilkFlint4 is OpenWrt firmware for the GL.iNet Flint 4 (GL-BE14000).
 
 ## Use the demo controls
 
-The blue panel on the right is not a part of the proposed page. It controls the simulation.
+The teal panel on the right is not a part of the proposed page. It controls the simulation.
 On a small screen, push the button "Demo controls" at the bottom of the screen to open the panel.
 
 - **Situation:** select the disks that are connected to the router. "Blank disk" is the first one.
